@@ -14,6 +14,8 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+Add `?fps` to the address to see frames a second and the picture size. The game lowers the picture size by itself on slower devices.
+
 ## Files
 
 - `index.html`, `style.css`: the page and its look
