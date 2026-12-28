@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocketry</title>
+<meta name="claude:search" content="Rocketry is a realistic 3D rocket and aeroplane game in the style of Kerbal Space Program. Launch the Cultoyg, Saturn V, Falcon 9, Starship or Space Shuttle, follow the green line, separate stages and reach orbit. Put SatGus, Hubble, James Webb and other satellites in space on Falcon 9 and watch the fairing split. Fly an aeroplane around Earth to real places. Finish milestones to earn Launch Bucks, unlock engine, fuel and tank cards such as Nettle and Hydyne, launch from Florida, England or Japan, paint your rockets, make an account and collect true space facts.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#05080b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rocketry">
+</head>
+<body>
+<canvas id="c" aria-label="Rocketry game view"></canvas><div id="fade"></div>
+<div id="load"><h1>Rocketry</h1><i><b id="lb"></b></i><p id="lt">Getting the launch pad ready</p></div>
+
+<div class="screen tabbed" id="home" hidden>
+ <h1>Rocketry</h1>
+ <div class="menu"><button class="go" id="bLaunch">Launch rocket</button><button id="bPlane">Fly aeroplane</button><button id="bSite"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Launch from <b>Florida</b></span></button></div>
+ <p id="homeNote"></p>
+</div>
+
+<div class="screen" id="garage" hidden>
+ <div id="stage">  <div id="zoomer"><button id="rL" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="rR" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button><button id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+ <div class="panel" id="pick">
+  <div class="seg" id="seg"><button data-g="rocket" aria-pressed="true">Rocket</button><button data-g="eng">Engine</button><button data-g="fuel">Fuel</button><button data-g="tank">Tank</button></div>
+  <div id="segR">
+  <h2 id="gName"></h2><p id="gText"></p><div class="bars" id="gBars"></div>
+  <p class="unl">All five rockets are unlocked.</p><div class="thumbs" id="thumbs"></div>
+  <div class="row"><button id="bDesign"><svg viewBox="0 0 24 24"><path d="M14 5l5 5L9 20l-5 .5L4.500 15zM12 7l5 5"/></svg>Design</button><button class="go" id="bFly">Launch</button></div>
+  </div>
+  <div id="segP" hidden>
+   <h2 id="pName"></h2><p id="pText"></p><div class="bars" id="pBars"></div><p class="did" id="pFact"></p>
+   <div class="row"><button class="go" id="bGet"></button><button id="bName">Name it</button></div><div class="cards" id="cards"></div><p id="pMoney"></p>
+  </div>
+ </div>
+ <div class="panel" id="satp" hidden>
+  <div><h2 id="sName"></h2><p id="sBy"></p></div><p id="sText" class="ink"></p><dl class="keys" id="sJob"></dl><p class="did" id="sFact"></p>
+  <button class="go" id="sFly">Launch it on Falcon 9</button><div class="thumbs sat" id="satl"></div>
+ </div>
+ <div class="panel" id="paint" hidden>
+  <h2>Design your rocket</h2>
+  <div class="sw" id="sw"></div>
+  <button class="go" id="bFlood"><svg viewBox="0 0 24 24"><path d="M5 9l8-5 6 9-9 6zM5 9c3 2 9 2 12.500 1M8 7C6 3 9 1 11 5M20.500 15c1.500 2.500 1.500 4 0 4.500s-2-1.500 0-4.500z"/></svg><span>Paint can: flood the whole rocket</span></button>
+  <div class="row" id="tools"><button data-t="brush">Brush</button><button data-t="erase">Eraser</button><button data-t="move">Turn</button></div>
+  <label class="f" for="size">Brush size <input type="range" id="size" min="1" max="40" value="7"></label>
+  <label class="f"><input type="checkbox" id="mirror"> Draw on both sides at once</label>
+  <div class="row"><button id="bUndo">Undo</button><button id="bRedo">Redo</button><button id="bReset">Start over</button></div>
+  <button id="bDone">Done</button>
+ </div>
+</div>
+
+<div class="screen page tabbed" id="miles" hidden><div class="panel"><h2>Milestones</h2><p id="mTop" class="ink"></p><div id="mList"></div></div></div>
+<div class="screen page tabbed" id="money" hidden><div class="panel center"><div id="coinBig"></div><div class="num" id="cash">0</div><h2>Launch Bucks</h2><p id="cashAll"></p><p id="cashNext" class="ink"></p><div class="row"><button class="go" id="cMiles">Earn more</button><button id="cCards">See the cards</button></div></div></div>
+<div class="screen page tabbed" id="acct" hidden><div class="panel center"><h2 id="aH"></h2>
+ <form id="aForm" autocomplete="off"><div class="face" id="aFace"></div><div class="ems" id="aEm" role="group" aria-label="Pick your picture"></div><label for="aName">Name your account</label><input id="aName" type="text" spellcheck="false" autocapitalize="words" enterkeyhint="done"><button class="go" type="submit">Save</button></form>
+ <div id="aView" hidden><div class="face" id="vFace"></div><div class="num" id="vName"></div><div class="stats" id="vStats"></div><button id="aEdit">Change name or picture</button></div>
+ <button id="bFacts"></button><p>Your progress, money and designs are saved on this device.</p></div></div>
+
+<div class="screen" id="hud" hidden>
+ <button id="fact" hidden><b id="fN"></b><span id="fTx"></span></button>
+ <div class="alt"><div><small>Altitude</small><div class="num" id="altv">0 km</div><small id="altm"></small></div><div><small>Speed</small><div class="num" id="spd">0 km/h</div></div><div id="orb"></div></div>
+ <button id="mini" aria-label="Open the map"><canvas id="mc" width="540" height="300"></canvas></button>
+ <div id="pins"></div>
+ <div id="msg" aria-live="polite"></div>
+ <div id="hint"></div>
+ <div id="left"></div>
+ <div id="dial"><div class="ud"><button id="tU" aria-label="Nose up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="tD" aria-label="Tip the nose forward"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><canvas id="dc" width="380" height="380" role="img" aria-label="Navball. Drag it to steer"></canvas><div class="lr"><button id="tL" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="tR" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+ <div id="sas"><button data-m="hold" aria-label="Steady (T)" title="Steady (T)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button><button data-m="fwd" aria-label="Point forward (F)" title="Point forward (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5"/><path d="M12 8V2M17 13h5M7 13H2"/></svg></button><button data-m="back" aria-label="Point backward (B)" title="Point backward (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 8l8 8M16 8l-8 8"/></svg></button></div>
+ <div id="warp"><button id="wD" aria-label="Slower time"><svg viewBox="0 0 24 24"><path d="M19 6l-7 6 7 6zM12 6l-7 6 7 6z"/></svg></button><span id="wV">1x</span><button id="wU" aria-label="Faster time"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z"/></svg></button></div>
+ <div id="right"><div id="thr" class="hit" role="slider" tabindex="0" aria-label="Engine power" aria-valuemin="0" aria-valuemax="100"><b></b><span></span></div><button id="sep" disabled>Separate</button></div>
+ <div id="win" class="hit" hidden><h2 id="wH">You're in orbit!</h2><p id="wT"></p><div class="row"><button class="go" id="wKeep">Keep flying</button><button id="wAgain">Launch again</button><button id="wGar">Garage</button></div></div>
+</div>
+
+<div id="dmg" hidden aria-live="polite"><span>Destroyed</span><i><b id="dmB"></b></i><strong class="num" id="dmV">0%</strong><small id="dmT"></small></div>
+<div class="dlg" id="sites" hidden><div role="dialog" aria-labelledby="siT"><h2 id="siT">Launch from where?</h2><div class="plist" id="siL"></div><button id="siX">Close</button></div></div>
+<div class="dlg" id="namer" hidden><form id="nForm" role="dialog" aria-labelledby="nT" autocomplete="off"><h2 id="nT">Name your engine</h2><input id="nN" type="text" spellcheck="false" aria-labelledby="nT" autocapitalize="words" enterkeyhint="done"><div class="row"><button class="go" type="submit">Save</button><button type="button" id="nOld"></button><button type="button" id="nX">Close</button></div></form></div>
+<div class="dlg" id="over" hidden><div role="dialog" aria-labelledby="oT"><h2 id="oT"></h2><p id="oL"></p><div class="num" id="oA"></div><p id="oD"></p><p id="oN"></p><p class="did" id="oF"></p><div class="row"><button class="go" id="oAgain">Try again</button><button id="oGarage">Garage</button><button id="oHome">Home</button></div></div></div>
+<div class="dlg" id="paused" hidden><div role="dialog" aria-labelledby="pT"><h2 id="pT">Paused</h2>
+<div id="kR">
+ <p>Keep the centre of the ball inside the green ring and you will follow the green line.</p>
+ <dl class="keys"><dt>W, S</dt><dd>Tip the nose forward, pull it back up</dd><dt>A, D</dt><dd>Turn left, turn right (or drag the ball to steer)</dd><dt>Q E</dt><dd>Roll</dd><dt>Shift, C</dt><dd>More or less power (Z full, X off)</dd><dt>Space</dt><dd>Launch, then Separate in the green end of the fuel bar</dd><dt>T</dt><dd>Steady on or off</dd><dt>F, B</dt><dd>Point forward or backward</dd><dt>M</dt><dd>Map. Drag the view to look around</dd></dl></div>
+ <div id="kP" hidden><p>Full power, wait until you go faster than 225 km/h, then pull the nose up. To land, slow down and touch the ground gently.</p>
+ <dl class="keys"><dt>W, S</dt><dd>Nose down, nose up</dd><dt>A, D</dt><dd>Lean and turn left or right</dd><dt>Q, E</dt><dd>Turn flat with the rudder</dd><dt>Shift, C</dt><dd>More or less power (Z full, X off)</dd><dt>Space</dt><dd>Autopilot to the place you picked</dd><dt>, and .</dt><dd>Slower or faster time</dd><dt>M</dt><dd>Map of all the places</dd></dl></div>
+ <div class="row"><button class="go" id="pGo">Keep flying</button><button id="pQuit">Quit</button></div></div></div>
+<div class="dlg" id="places" hidden><div role="dialog" aria-labelledby="plT"><h2 id="plT">Where to?</h2><div class="plist" id="plL"></div><button id="plX">Close</button></div></div>
+<div class="dlg" id="book" hidden><div role="dialog" aria-labelledby="bkT"><h2 id="bkT">Fact book</h2><p id="bkN"></p><ul class="plist" id="bkL"></ul><button id="bkX">Close</button></div></div>
+<div class="dlg" id="reveal" hidden><div class="rv" role="dialog" aria-label="New card"><div class="flip"><div class="back"><svg viewBox="0 0 64 64"><path d="M20 28v-8a12 12 0 0124 0v8" fill="none" stroke="#fff" stroke-width="6"/><rect x="13" y="27" width="38" height="30" rx="6" fill="#fff"/><circle cx="32" cy="41" r="5" fill="#14202a"/></svg></div><div class="front" id="rvFront"></div></div><button class="go" id="rvOk">Great!</button></div></div>
+<div id="toast" hidden role="status"></div>
+<nav id="tabs" aria-label="Menu" hidden></nav>
+<div class="corner"><button id="bMap" aria-label="Map" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="4.500" transform="rotate(-25 12 12)"/></svg></button><button id="bPause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button id="bMute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mOn" d="M16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11"/><path id="mOff" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/facts.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/models.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/sats.js"></script>
+<script src="js/world.js"></script>
+<script src="js/plane.js"></script>
+<script src="js/wreck.js"></script>
+<script src="js/site.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
