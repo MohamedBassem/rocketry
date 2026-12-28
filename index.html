@@ -6,7 +6,7 @@
 <title>Rocketry</title>
 <meta name="claude:search" content="Rocketry is a realistic 3D rocket and aeroplane game in the style of Kerbal Space Program. Launch the Cultoyg, Saturn V, Falcon 9, Starship or Space Shuttle, follow the green line, separate stages and reach orbit. Put SatGus, Hubble, James Webb and other satellites in space on Falcon 9 and watch the fairing split. Fly an aeroplane around Earth to real places. Finish milestones to earn Launch Bucks, unlock engine, fuel and tank cards such as Nettle and Hydyne, launch from Florida, England or Japan, paint your rockets, make an account and collect true space facts.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -22,7 +22,7 @@
 
 <div class="screen tabbed" id="home" hidden>
  <h1>Rocketry</h1>
- <div class="menu"><button class="go" id="bLaunch">Launch rocket</button><button id="bPlane">Fly aeroplane</button><button id="bSite"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Launch from <b>Florida</b></span></button></div>
+ <div class="menu"><button class="go" id="bLaunch">Launch rocket</button><button id="bPlane">Fly aeroplane</button><button id="bSite"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Launch from <b>Florida</b></span></button><button id="bMis">Orbit missions</button></div>
  <p id="homeNote"></p>
 </div>
 
@@ -71,20 +71,24 @@
  <div id="msg" aria-live="polite"></div>
  <div id="hint"></div>
  <div id="left"></div>
+ <div id="goal" hidden><small>Your mission</small><b id="gT"></b><i class="pb"><u id="gB"></u></i><span id="gV"></span></div>
+ <div id="pad" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M86 38l14-14 14 14M86 162l14 14 14-14M38 86l-14 14 14 14M162 86l14 14-14 14"/></svg><i></i></div>
  <div id="dial"><div class="ud"><button id="tU" aria-label="Nose up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="tD" aria-label="Tip the nose forward"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><canvas id="dc" width="380" height="380" role="img" aria-label="Navball. Drag it to steer"></canvas><div class="lr"><button id="tL" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="tR" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  <div id="sas"><button data-m="hold" aria-label="Steady (T)" title="Steady (T)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button><button data-m="fwd" aria-label="Point forward (F)" title="Point forward (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5"/><path d="M12 8V2M17 13h5M7 13H2"/></svg></button><button data-m="back" aria-label="Point backward (B)" title="Point backward (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 8l8 8M16 8l-8 8"/></svg></button></div>
  <div id="warp"><button id="wD" aria-label="Slower time"><svg viewBox="0 0 24 24"><path d="M19 6l-7 6 7 6zM12 6l-7 6 7 6z"/></svg></button><span id="wV">1x</span><button id="wU" aria-label="Faster time"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z"/></svg></button></div>
  <div id="right"><div id="thr" class="hit" role="slider" tabindex="0" aria-label="Engine power" aria-valuemin="0" aria-valuemax="100"><b></b><span></span></div><button id="sep" disabled>Separate</button></div>
  <div id="win" class="hit" hidden><h2 id="wH">You're in orbit!</h2><p id="wT"></p><div class="row"><button class="go" id="wKeep">Keep flying</button><button id="wAgain">Launch again</button><button id="wGar">Garage</button></div></div>
+ <div id="quiz" class="hit" role="dialog" aria-labelledby="qH" hidden><h2 id="qH"></h2><p id="qS"></p><p id="qQ"></p><p id="qP"></p><div id="qB"></div></div>
 </div>
 
 <div id="dmg" hidden aria-live="polite"><span>Destroyed</span><i><b id="dmB"></b></i><strong class="num" id="dmV">0%</strong><small id="dmT"></small></div>
 <div class="dlg" id="sites" hidden><div role="dialog" aria-labelledby="siT"><h2 id="siT">Launch from where?</h2><div class="plist" id="siL"></div><button id="siX">Close</button></div></div>
+<div class="dlg" id="mis" hidden><div role="dialog" aria-labelledby="miT"><h2 id="miT">Orbit missions</h2><p id="miN"></p><div class="plist" id="miL"></div><button id="miX">Close</button></div></div>
 <div class="dlg" id="namer" hidden><form id="nForm" role="dialog" aria-labelledby="nT" autocomplete="off"><h2 id="nT">Name your engine</h2><input id="nN" type="text" spellcheck="false" aria-labelledby="nT" autocapitalize="words" enterkeyhint="done"><div class="row"><button class="go" type="submit">Save</button><button type="button" id="nOld"></button><button type="button" id="nX">Close</button></div></form></div>
 <div class="dlg" id="over" hidden><div role="dialog" aria-labelledby="oT"><h2 id="oT"></h2><p id="oL"></p><div class="num" id="oA"></div><p id="oD"></p><p id="oN"></p><p class="did" id="oF"></p><div class="row"><button class="go" id="oAgain">Try again</button><button id="oGarage">Garage</button><button id="oHome">Home</button></div></div></div>
 <div class="dlg" id="paused" hidden><div role="dialog" aria-labelledby="pT"><h2 id="pT">Paused</h2>
 <div id="kR">
- <p>Keep the centre of the ball inside the green ring and you will follow the green line.</p>
+ <p id="pTip">Keep the centre of the ball inside the green ring and you will follow the green line.</p>
  <dl class="keys"><dt>W, S</dt><dd>Tip the nose forward, pull it back up</dd><dt>A, D</dt><dd>Turn left, turn right (or drag the ball to steer)</dd><dt>Q E</dt><dd>Roll</dd><dt>Shift, C</dt><dd>More or less power (Z full, X off)</dd><dt>Space</dt><dd>Launch, then Separate in the green end of the fuel bar</dd><dt>T</dt><dd>Steady on or off</dd><dt>F, B</dt><dd>Point forward or backward</dd><dt>M</dt><dd>Map. Drag the view to look around</dd></dl></div>
  <div id="kP" hidden><p>Full power, wait until you go faster than 225 km/h, then pull the nose up. To land, slow down and touch the ground gently.</p>
  <dl class="keys"><dt>W, S</dt><dd>Nose down, nose up</dd><dt>A, D</dt><dd>Lean and turn left or right</dd><dt>Q, E</dt><dd>Turn flat with the rudder</dd><dt>Shift, C</dt><dd>More or less power (Z full, X off)</dd><dt>Space</dt><dd>Autopilot to the place you picked</dd><dt>, and .</dt><dd>Slower or faster time</dd><dt>M</dt><dd>Map of all the places</dd></dl></div>
@@ -97,18 +101,19 @@
 <div class="corner"><button id="bMap" aria-label="Map" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="4.500" transform="rotate(-25 12 12)"/></svg></button><button id="bPause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button id="bMute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mOn" d="M16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11"/><path id="mOff" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="js/physics.js?v=2"></script>
-<script src="js/progress.js?v=2"></script>
-<script src="js/facts.js?v=2"></script>
-<script src="js/icons.js?v=2"></script>
-<script src="js/models.js?v=2"></script>
-<script src="js/parts.js?v=2"></script>
-<script src="js/sats.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/plane.js?v=2"></script>
-<script src="js/wreck.js?v=2"></script>
-<script src="js/site.js?v=2"></script>
-<script src="js/menu.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/physics.js?v=3"></script>
+<script src="js/progress.js?v=3"></script>
+<script src="js/facts.js?v=3"></script>
+<script src="js/icons.js?v=3"></script>
+<script src="js/models.js?v=3"></script>
+<script src="js/parts.js?v=3"></script>
+<script src="js/sats.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/plane.js?v=3"></script>
+<script src="js/wreck.js?v=3"></script>
+<script src="js/site.js?v=3"></script>
+<script src="js/menu.js?v=3"></script>
+<script src="js/missions.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

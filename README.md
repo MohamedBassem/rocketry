@@ -26,6 +26,7 @@ When you change a script or the styles, raise the `?v=` number on every line in 
 - `js/progress.js`: money, cards, milestones, and saving
 - `js/plane.js`, `js/wreck.js`, `js/sats.js`: aeroplane, crashes, satellites
 - `js/world.js`, `js/site.js`, `js/models.js`, `js/parts.js`: Earth and sky, launch site, rockets, engines and tanks
+- `js/missions.js`: the five orbit missions
 - `js/menu.js`, `js/facts.js`, `js/icons.js`: menus, facts, icons
 - `img/`: Earth maps
 

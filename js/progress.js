@@ -24,7 +24,7 @@ const TANKS=[
 const KEY={eng:'e',fuel:'f',tank:'t'},LISTS={eng:ENGINES,fuel:FUELS,tank:TANKS};
 const NAMES={cultoyg:'the Cultoyg',saturn:'Saturn V',falcon:'Falcon 9',starship:'Starship',shuttle:'the Space Shuttle'};
 
-const S=Object.assign({v:1,eng:['nettle'],fuel:['kerosene'],tank:['regular'],e:'nettle',f:'kerosene',t:'regular',names:{},site:'florida',from:{},money:0,earned:0,claimed:{},st:{},sats:{},places:{},facts:{},acc:null,sat:'satgus'},get('pro',{}));
+const S=Object.assign({v:1,eng:['nettle'],fuel:['kerosene'],tank:['regular'],e:'nettle',f:'kerosene',t:'regular',names:{},site:'florida',from:{},money:0,earned:0,claimed:{},st:{},sats:{},places:{},mis:{},facts:{},acc:null,sat:'satgus'},get('pro',{}));
 if(!S.eng.includes('nettle'))S.eng.unshift('nettle');if(!S.fuel.includes('kerosene'))S.fuel.unshift('kerosene');if(!S.tank.includes('regular'))S.tank.unshift('regular');if(!S.tank.includes(S.t))S.t='regular';if(!S.eng.includes(S.e))S.e='nettle';if(!S.fuel.includes(S.f))S.f='kerosene';
 let rec={};const n=k=>S.st[k]||0,orbits=()=>Object.values(rec).reduce((a,b)=>a+b.n,0),cnt=o=>Object.keys(o).length,cards=()=>S.eng.length+S.fuel.length+S.tank.length-3;
 const m=(id,group,name,text,goal,pay,val)=>({id,group,name,text,goal,pay,val});
@@ -74,6 +74,8 @@ const api={S,ENGINES,FUELS,TANKS,KEY,MILES,save,check,done,ready,get,put,on:f=>l
  init(r){rec=r;check()},
  bump(k,by=1){S.st[k]=(S.st[k]||0)+by;check()},max(k,v){if(v>(S.st[k]||0)){S.st[k]=v;check()}},mark(set,id){S[set][id]=(S[set][id]||0)+1;check()},
  claim(id){const q=MILES.find(x=>x.id===id);if(!q||S.claimed[id]||!done(q))return 0;S.claimed[id]=1;S.money+=q.pay;S.earned+=q.pay;check();return q.pay},
+ /* an orbit mission pays once */
+ mission(id,pay){if(S.mis[id])return 0;S.mis[id]=1;S.money+=pay;S.earned+=pay;check();return pay},
  list:k=>LISTS[k],has:(k,id)=>S[k].includes(id),
  /* Hydyne only opens when every other card is yours */
  left(){return[...ENGINES.filter(e=>!S.eng.includes(e.id)),...FUELS.filter(f=>!f.last&&!S.fuel.includes(f.id)),...TANKS.filter(t=>!S.tank.includes(t.id))].length},
