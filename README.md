@@ -16,6 +16,8 @@ Then open http://localhost:8000.
 
 Add `?fps` to the address to see frames a second and the picture size. The game lowers the picture size by itself on slower devices.
 
+When you change a script or the styles, raise the `?v=` number on every line in `index.html`, so that browsers fetch the new files together.
+
 ## Files
 
 - `index.html`, `style.css`: the page and its look
