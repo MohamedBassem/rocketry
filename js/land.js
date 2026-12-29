@@ -21,7 +21,9 @@ const ISLES=[
 /* roads as smooth lines through these points; everything on them drives on the right */
 const ROAD={main:[[742,135],[300,135],[-300,135],[-760,135],[-1300,250],[-1900,820],[-2440,1430],[-2700,1640],[-2780,1692]],town:[[-3092,1536],[-3080,1100],[-2900,300],[-2620,-700],[-2500,-1500],[-2500,-2120]]};
 const lines={},line=k=>{if(lines[k])return lines[k];const c=new T.CatmullRomCurve3(ROAD[k].map(([x,z])=>V(x,0,z)),false,'centripetal'),n=Math.round(c.getLength()/12);return lines[k]=c.getSpacedPoints(n).map(p=>[p.x,p.z])};
-let RB=null;const roadD=(x,z)=>{if(!RB)RB=Object.keys(ROAD).flatMap(line);let b=1e18;for(const q of RB){const d=(q[0]-x)**2+(q[1]-z)**2;if(d<b)b=d}return Math.sqrt(b)};
+/* how far the nearest road is, in metres. Everything further away than 260 counts as 260 */
+let RB=null;const RQ=260,roadD=(x,z)=>{if(!RB){RB=new Map();for(const p of Object.keys(ROAD).flatMap(line)){const i=Math.floor(p[0]/RQ),j=Math.floor(p[1]/RQ);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(i+a)*4096+j+b;RB.has(k)?RB.get(k).push(p[0],p[1]):RB.set(k,[p[0],p[1]])}}}
+ const l=RB.get(Math.floor(x/RQ)*4096+Math.floor(z/RQ));let b=RQ*RQ;if(l)for(let i=0;i<l.length;i+=2){const u=l[i]-x,v=l[i+1]-z,d=u*u+v*v;if(d<b)b=d}return Math.sqrt(b)};
 const isleH=(q,x,z)=>{const dx=x-q.x,dz=z-q.z,d=Math.hypot(dx,dz);if(d>q.r*1.500)return-20;const a=Math.atan2(dz,dx),wob=1+.2*nz(Math.cos(a)*1.3+q.s*7,Math.sin(a)*1.3,q.s)+.08*nz(Math.cos(a)*4+q.s*3,Math.sin(a)*4,2),e=1-d/(q.r*wob);if(e<=0)return e*34;if(e<.16)return e/.16*2.6;const n=nz(x*.016,q.s*3.3,z*.016)*.5+nz(x*.045,q.s*5.1,z*.045)*.2,k=ss(.13,.95,e);
  if(q.v){const c=2.6+(q.H-2.6)*Math.pow(k,1.35)*(1+.12*n);return d<46?Math.min(c,q.H*.72+d*d*.011):c}return 2.6+(q.H-2.6)*Math.pow(k,1.25)*(1+.55*n)+n*5*ss(.16,.3,e)};
 const isleAt=(x,z)=>x>3000&&x<8400&&z>-3200&&z<3400?ISLES.find(q=>Math.hypot(q.x-x,q.z-z)<q.r*1.300):null;
@@ -33,16 +35,17 @@ const BIG=[[27.99,86.93,7,2300,1],[28.6,84,16,1500],[30,80,16,1400],[29.5,91,16,
 let BN=null;const bigs=()=>{BN||=BIG.map(([la,lo,r,H,c])=>({g:[Math.cos(la*D)*Math.cos(lo*D),Math.sin(la*D),-Math.cos(la*D)*Math.sin(lo*D)],r:r*1e3,H,c,k:Math.cos(r*1e3/RE)}));return BN};
 
 /* how much of the hills is allowed here: none on the launch site, the runways, the roads, the city and the town */
-const flat=(x,z)=>{let f=ss(1250,2000,Math.hypot(x+60,z));if(!f)return 0;f*=ss(CITY.r+70,CITY.r+480,Math.hypot(x-CITY.x,z-CITY.z));if(!f)return 0;f*=ss(TOWN.r+20,TOWN.r+380,Math.hypot(x-TOWN.x,z-TOWN.z));if(!f)return 0;if(x<0&&x>-3600)f*=lerp(1,.1+.9*ss(200,700,Math.abs(z-420)),ss(-3600,-2200,x));if(x>-3600&&x<900&&z>-2700&&z<2300)f*=ss(20,240,roadD(x,z));return f};
+const len=(a,b)=>Math.sqrt(a*a+b*b);/* much quicker than Math.hypot */
+const flat=(x,z)=>{let f=ss(1250,2000,len(x+60,z));if(!f)return 0;f*=ss(CITY.r+70,CITY.r+480,len(x-CITY.x,z-CITY.z));if(!f)return 0;f*=ss(TOWN.r+20,TOWN.r+380,len(x-TOWN.x,z-TOWN.z));if(!f)return 0;if(x<0&&x>-3600)f*=lerp(1,.1+.9*ss(200,700,Math.abs(z-420)),ss(-3600,-2200,x));if(x>-3600&&x<900&&z>-2700&&z<2300)f*=ss(20,240,roadD(x,z));return f};
 let PADS=[];/* flat ground for airports: direction and radius in metres */
 let e=null,bare=false;/* the islands have their own finer ground, so the big tiles leave them out */const h=n=>{let x=n.x*RE,z=n.z*RE,f=1,local=n.y>0&&x*x+z*z<9e8;
- if(local){const q=isleAt(x,z);if(q)return bare?0:Math.max(0,isleH(q,x,z));f=PLANE.shore(x,z);const w=Math.hypot(x-FUJY.x,z-FUJY.z)/FUJY.r;if(w<1)f=Math.max(f,ss(1,.7,w));if(f<=0)return 0;f*=flat(x,z);if(f<=0)return 0}
- e=WORLD.U.uG.value.elements;const gx=e[0]*n.x+e[3]*n.y+e[6]*n.z,gy=e[1]*n.x+e[4]*n.y+e[7]*n.z,gz=e[2]*n.x+e[5]*n.y+e[8]*n.z;if(!local||x*x+z*z>1.4e8){const k=PLANE.coast(gx,gy,gz);f*=local?lerp(1,k,ss(1.2e4,2.4e4,Math.hypot(x,z))):k;if(f<=0)return 0}
- for(const p of PADS){const d=n.angleTo(p.n)*RE;if(d<p.r*2.600)f*=ss(p.r,p.r*2.600,d)}if(f<=0)return 0;
- const X=gx*RE/1e3,Y=gy*RE/1e3,Z=gz*RE/1e3,m=nz(X/23,Y/23,Z/23)*.7+nz(X/9,Y/9,Z/9)*.4,big=Math.max(ss(-.05,.5,m),local?.85*ss(3e4,1.5e4,Math.hypot(x,z)):.12),a=.5+.5*nz(X/2.9,Y/2.9,Z/2.9),b=nz(X/1.150,Y/1.150,Z/1.150),c=nz(X/.42,Y/.42,Z/.42),d=nz(X/.16,Y/.16,Z/.16);
- let H=(24+60*a*a)*ss(.18,.6,a+.16*b)+big*(70+270*a*a)*ss(.26,.74,a+.24*b)*(1+.4*b);H*=1+.22*c;H+=(b*5+c*3.500+d*1.200)*ss(4,30,H);H=Math.max(0,H);
- for(const q of bigs()){const k=q.g[0]*gx+q.g[1]*gy+q.g[2]*gz;if(k<=q.k)continue;const w=Math.acos(Math.min(1,k))*RE;if(q.c){H=Math.max(H,cone(w,Math.atan2(gx-q.g[0],gy-q.g[1]+(gz-q.g[2])*.7),q,q.H)*(1+.05*c)+H*.3)}else{const s=ss(1,.2,w/q.r),r1=1-Math.abs(nz(X/5.2,Y/5.2,Z/5.2))*1.9,r2=1-Math.abs(nz(X/2,Y/2+9,Z/2))*1.800,r3=1-Math.abs(nz(X/.8,Y/.8,Z/.8+5))*1.600;H+=q.H*s*Math.max(0,r1*r1*.62+r1*r2*.28+r2*r3*.12+.04*c)}}
- if(local){const dx=x-FUJY.x,dz=z-FUJY.z,w=Math.hypot(dx,dz);if(w<FUJY.r)H=Math.max(H*ss(.55,1.1,w/FUJY.r),cone(w,Math.atan2(dz,dx),FUJY,3))+0;return H*f}
+ if(local){const q=isleAt(x,z);if(q)return bare?0:Math.max(0,isleH(q,x,z));const fl=flat(x,z);if(fl<=0)return 0;f=PLANE.shore(x,z);const w=len(x-FUJY.x,z-FUJY.z)/FUJY.r;if(w<1)f=Math.max(f,ss(1,.7,w));f*=fl;if(f<=0)return 0}
+ e=WORLD.U.uG.value.elements;const gx=e[0]*n.x+e[3]*n.y+e[6]*n.z,gy=e[1]*n.x+e[4]*n.y+e[7]*n.z,gz=e[2]*n.x+e[5]*n.y+e[8]*n.z;if(!local||x*x+z*z>1.4e8){const k=PLANE.coast(gx,gy,gz);f*=local?lerp(1,k,ss(1.2e4,2.4e4,len(x,z))):k;if(f<=0)return 0}
+ for(const p of PADS)if(n.dot(p.n)>p.k){const d=n.angleTo(p.n)*RE;if(d<p.r*2.6)f*=ss(p.r,p.r*2.6,d)}if(f<=0)return 0;
+ const X=gx*RE/1e3,Y=gy*RE/1e3,Z=gz*RE/1e3,m=nz(X/23,Y/23,Z/23)*.7+nz(X/9,Y/9,Z/9)*.4,big=Math.max(ss(-.05,.5,m),local?.85*ss(3e4,1.5e4,len(x,z)):.12),a=.5+.5*nz(X/2.9,Y/2.9,Z/2.9),b=nz(X/1.150,Y/1.150,Z/1.150),b1=(24+60*a*a)*ss(.18,.6,a+.16*b)+big*(70+270*a*a)*ss(.26,.74,a+.24*b)*(1+.4*b);let c=0,cd=false;const cc=()=>{if(!cd){cd=true;c=nz(X/.42,Y/.42,Z/.42)}return c};/* the small bumps are only worked out where there is a hill */
+ let H=b1;if(H>0){H*=1+.22*cc();if(H>4)H+=(b*5+c*3.5+nz(X/.16,Y/.16,Z/.16)*1.2)*ss(4,30,H)}H=Math.max(0,H);
+ for(const q of bigs()){const k=q.g[0]*gx+q.g[1]*gy+q.g[2]*gz;if(k<=q.k)continue;cc();const w=Math.acos(Math.min(1,k))*RE;if(q.c){H=Math.max(H,cone(w,Math.atan2(gx-q.g[0],gy-q.g[1]+(gz-q.g[2])*.7),q,q.H)*(1+.05*c)+H*.3)}else{const s=ss(1,.2,w/q.r),r1=1-Math.abs(nz(X/5.2,Y/5.2,Z/5.2))*1.9,r2=1-Math.abs(nz(X/2,Y/2+9,Z/2))*1.800,r3=1-Math.abs(nz(X/.8,Y/.8,Z/.8+5))*1.600;H+=q.H*s*Math.max(0,r1*r1*.62+r1*r2*.28+r2*r3*.12+.04*c)}}
+ if(local){const dx=x-FUJY.x,dz=z-FUJY.z,w=len(dx,dz);if(w<FUJY.r)H=Math.max(H*ss(.55,1.1,w/FUJY.r),cone(w,Math.atan2(dz,dx),FUJY,3))+0;return H*f}
  return H*f};
 const hx=(x,z)=>h(V(x,Math.sqrt(Math.max(0,RE*RE-x*x-z*z)),z).multiplyScalar(1/RE));
 /* which way is uphill, and how steep: returns the slope as a number, 1 means 45 degrees */
@@ -51,25 +54,31 @@ const slope=(n,s=8)=>{const a=V(Math.abs(n.y)<.9?0:1,Math.abs(n.y)<.9?1:0,0).cro
 /* ── the ground as tiles: small ones close by, big ones far away. Only the hills are drawn, flat land is the Earth itself */
 const F6=[[0,1,0,1,0,0,0,0,1],[0,-1,0,1,0,0,0,0,-1],[1,0,0,0,1,0,0,0,1],[-1,0,0,0,1,0,0,0,-1],[0,0,1,1,0,0,0,1,0],[0,0,-1,-1,0,0,0,1,0]],N=26,L0=6,L1=11,tiles=new Map();
 const at=(f,u,v,o=V())=>{const q=F6[f],a=Math.tan(u*Math.PI/4),b=Math.tan(v*Math.PI/4);return o.set(q[0]+q[3]*a+q[6]*b,q[1]+q[4]*a+q[7]*b,q[2]+q[5]*a+q[8]*b).normalize()};
-let group=null,mat=null,queue=[],tick_=0,last=V(9e9,0,0),dirty=true;
+let group=null,mat=null,matS=null,job=null,queue=[],tick_=0,last=V(9e9,0,0),dirty=true;
 const node=(f,l,i,j)=>{const k=f+'/'+l+'/'+i+'/'+j;let t=tiles.get(k);if(!t){const s=2/2**l;t={k,f,l,i,j,s,c:at(f,-1+(i+.5)*s,-1+(j+.5)*s).multiplyScalar(RE),size:Math.PI/4*s*RE,mesh:null,ok:false,used:0};tiles.set(k,t)}return t};
-const build=t=>{const M=N+3,G=new Float32Array(M*M),p=V(),pos=new Float64Array(M*M*3);let any=false;for(let b=0;b<M;b++)for(let a=0;a<M;a++){at(t.f,-1+(t.i+(a-1)/N)*t.s,-1+(t.j+(b-1)/N)*t.s,p);bare=true;const H=h(p),i=b*M+a;bare=false;G[i]=H;if(H>.4)any=true;pos[i*3]=p.x*(RE+H)-t.c.x;pos[i*3+1]=p.y*(RE+H)-t.c.y;pos[i*3+2]=p.z*(RE+H)-t.c.z}t.ok=true;if(!any)return;
- const W=N+1,A=[],Q=[],H_=[],I=[],e1=V(),e2=V(),up=t.c.clone().normalize();for(let b=1;b<=W;b++)for(let a=1;a<=W;a++){const i=b*M+a;A.push(pos[i*3],pos[i*3+1],pos[i*3+2]);H_.push(G[i]);const l=i-1,r=i+1,d=i-M,u=i+M;e1.set(pos[r*3]-pos[l*3],pos[r*3+1]-pos[l*3+1],pos[r*3+2]-pos[l*3+2]);e2.set(pos[u*3]-pos[d*3],pos[u*3+1]-pos[d*3+1],pos[u*3+2]-pos[d*3+2]);e1.cross(e2).normalize();if(e1.dot(up)<0)e1.negate();Q.push(e1.x,e1.y,e1.z)}
- const flip=V(...F6[t.f].slice(3,6)).cross(V(...F6[t.f].slice(6,9))).dot(V(...F6[t.f].slice(0,3)))>0,tri=(a,b,c)=>flip?I.push(a,b,c):I.push(a,c,b);
- for(let b=0;b<N;b++)for(let a=0;a<N;a++){const i=b*W+a;if(H_[i]<.05&&H_[i+1]<.05&&H_[i+W]<.05&&H_[i+W+1]<.05)continue;tri(i,i+1,i+W);tri(i+1,i+W+1,i+W)}
+/* A tile takes a few milliseconds, too long for one picture, so it is built a row at a time: build works until the clock
+   says `end` and goes on in the next picture. It returns true when the tile is ready */
+const M_=N+3,W_=N+1,VN=W_*W_+4*W_,sI=new Uint16Array(N*N*6+4*N*6),bp=V(),e1=V(),e2=V();
+const build=(t,end=1/0)=>{const M=M_,W=W_,c=t.c;if(!t.w)t.w={b:0,G:new Float32Array(M*M),pos:new Float64Array(M*M*3),any:false};const {G,pos}=t.w;
+ while(t.w.b<M){const b=t.w.b++;for(let a=0;a<M;a++){at(t.f,-1+(t.i+(a-1)/N)*t.s,-1+(t.j+(b-1)/N)*t.s,bp);bare=true;const H=h(bp),i=b*M+a,r=RE+H;bare=false;G[i]=H;if(H>.4)t.w.any=true;pos[i*3]=bp.x*r-c.x;pos[i*3+1]=bp.y*r-c.y;pos[i*3+2]=bp.z*r-c.z}if(performance.now()>end)return false}
+ const any=t.w.any;t.w=null;t.ok=true;if(!any)return true;
+ const A=new Float32Array(VN*3),Q=new Float32Array(VN*3),H_=new Float32Array(VN),l=c.length(),ux=c.x/l,uy=c.y/l,uz=c.z/l;let v=0,n=0,low=false;
+ for(let b=1;b<=W;b++)for(let a=1;a<=W;a++,v++){const i=(b*M+a)*3,d=i-M*3,u=i+M*3;A[v*3]=pos[i];A[v*3+1]=pos[i+1];A[v*3+2]=pos[i+2];H_[v]=G[i/3];e1.set(pos[i+3]-pos[i-3],pos[i+4]-pos[i-2],pos[i+5]-pos[i-1]);e2.set(pos[u]-pos[d],pos[u+1]-pos[d+1],pos[u+2]-pos[d+2]);e1.cross(e2).normalize();if(e1.x*ux+e1.y*uy+e1.z*uz<0)e1.negate();Q[v*3]=e1.x;Q[v*3+1]=e1.y;Q[v*3+2]=e1.z}
+ const flip=V(...F6[t.f].slice(3,6)).cross(V(...F6[t.f].slice(6,9))).dot(V(...F6[t.f].slice(0,3)))>0,tri=(a,b,c)=>{sI[n++]=a;if(flip){sI[n++]=b;sI[n++]=c}else{sI[n++]=c;sI[n++]=b}};
+ for(let b=0;b<N;b++)for(let a=0;a<N;a++){const i=b*W+a,p=H_[i],q=H_[i+1],r=H_[i+W],s=H_[i+W+1];if(p<.05&&q<.05&&r<.05&&s<.05)continue;if(p<.06||q<.06||r<.06||s<.06)low=true;tri(i,i+1,i+W);tri(i+1,i+W+1,i+W)}
  /* a short curtain round the edge hides the cracks between big and small tiles */
- const dr=t.size*.012,edge=(i0,st,rv)=>{const base=A.length/3;for(let q=0;q<=N;q++){const i=i0+q*st,k=Math.min(dr,H_[i]);A.push(A[i*3]-up.x*k,A[i*3+1]-up.y*k,A[i*3+2]-up.z*k);Q.push(Q[i*3],Q[i*3+1],Q[i*3+2]);H_.push(H_[i])}for(let q=0;q<N;q++){const i=i0+q*st,j=i+st;if(H_[i]<.05&&H_[j]<.05)continue;rv?(tri(i,base+q,j),tri(j,base+q,base+q+1)):(tri(i,j,base+q),tri(j,base+q+1,base+q))}};edge(0,1,1);edge(N*W,1,0);edge(0,W,0);edge(N,W,1);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(A,3));g.setAttribute('normal',new T.Float32BufferAttribute(Q,3));g.setAttribute('ht',new T.Float32BufferAttribute(H_,1));g.setIndex(I);g.computeBoundingSphere();mat||=WORLD.landMat();t.mesh=new T.Mesh(g,mat);t.mesh.visible=false;t.mesh.renderOrder=-2;group.add(t.mesh)};
+ const dr=t.size*.012,edge=(i0,st,rv)=>{const base=v;for(let q=0;q<=N;q++,v++){const i=i0+q*st,k=Math.min(dr,H_[i]);A[v*3]=A[i*3]-ux*k;A[v*3+1]=A[i*3+1]-uy*k;A[v*3+2]=A[i*3+2]-uz*k;Q[v*3]=Q[i*3];Q[v*3+1]=Q[i*3+1];Q[v*3+2]=Q[i*3+2];H_[v]=H_[i]}for(let q=0;q<N;q++){const i=i0+q*st,j=i+st;if(H_[i]<.05&&H_[j]<.05)continue;rv?(tri(i,base+q,j),tri(j,base+q,base+q+1)):(tri(i,j,base+q),tri(j,base+q+1,base+q))}};edge(0,1,1);edge(N*W,1,0);edge(0,W,0);edge(N,W,1);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(A,3));g.setAttribute('normal',new T.BufferAttribute(Q,3));g.setAttribute('ht',new T.BufferAttribute(H_,1));g.setIndex(new T.BufferAttribute(sI.slice(0,n),1));g.computeBoundingSphere();mat||=WORLD.landMat(false);matS||=WORLD.landMat(true);t.mesh=new T.Mesh(g,low?matS:mat);t.mesh.visible=false;/* after everything that stands in front of the hills, before the Earth behind them */t.mesh.renderOrder=900;group.add(t.mesh);return true};
 const free=t=>{if(t.mesh){group.remove(t.mesh);t.mesh.geometry.dispose()}tiles.delete(t.k)};
-const clear=()=>{for(const t of [...tiles.values()])free(t);queue=[];last.set(9e9,0,0)};
+const clear=()=>{for(const t of [...tiles.values()])free(t);queue=[];job=null;last.set(9e9,0,0)};
 const show=[];const pick=(t,c,far)=>{const d=Math.max(0,c.distanceTo(t.c)-t.size*.62);if(d>far+(t.l<L0?t.size*.4:0))return;t.used=tick_;
  if(t.l<L0){for(let q=0;q<4;q++)pick(node(t.f,t.l+1,t.i*2+(q&1),t.j*2+(q>>1)),c,far);return}
  if(t.l<L1&&d<t.size*1.500){const k=[0,1,2,3].map(q=>node(t.f,t.l+1,t.i*2+(q&1),t.j*2+(q>>1)));if(k.every(q=>q.ok)||!t.ok&&k.some(q=>q.ok)){k.forEach(q=>pick(q,c,far));if(k.every(q=>q.ok))return}else for(const q of k){q.used=tick_;if(!q.ok)queue.push([d/q.size,q])}}
  if(t.ok){if(t.mesh)show.push(t)}else queue.push([d/t.size-2,t])};
 /* p: where the zero of the scene is (from Earth's centre), c: where the camera is, both in metres. ms: time we may spend on new tiles */
-const draw=(p,c,ms=4)=>{if(!group)return;const alt=c.length()-RE,on=alt<4.2e4;group.visible=on;if(!on)return;tick_++;
+const draw=(p,c,ms=2.5)=>{if(!group)return;const alt=c.length()-RE,on=alt<4.2e4;group.visible=on;if(!on)return;tick_++;
  if(c.distanceTo(last)>Math.max(25,alt*.04)||queue.length||dirty){dirty=false;last.copy(c);for(const t of show)t.mesh.visible=false;show.length=0;queue=[];const far=Math.min(3.4e4,Math.sqrt(2*RE*Math.max(alt,20))+1.7e4);for(let f=0;f<6;f++){const q=F6[f];if(c.x*q[0]+c.y*q[1]+c.z*q[2]<RE*.3)continue;pick(node(f,0,0,0),c,far)}for(const t of show)t.mesh.visible=true;
-  if(queue.length){queue.sort((a,b)=>a[0]-b[0]);const t0=performance.now();do build(queue.shift()[1]);while(queue.length&&performance.now()-t0<ms)}
+  if(queue.length){queue.sort((a,b)=>a[0]-b[0]);const end=performance.now()+ms;do{/* first finish the tile we were busy with */if(!job||job.ok||tiles.get(job.k)!==job)job=queue.shift()[1];if(!job.ok&&!build(job,end))break;job=null}while(queue.length&&performance.now()<end)}
   if(tiles.size>620)for(const t of [...tiles.values()].sort((a,b)=>a.used-b.used).slice(0,160))if(t.used<tick_-30&&t.l>=L0)free(t)}
  for(const t of show)t.mesh.position.set(t.c.x-p.x,t.c.y-p.y,t.c.z-p.z)};
 
@@ -78,6 +87,13 @@ const cells=new Map(),SOL=120,solid=(x,z,w,d,H,yaw=0,name='building')=>{const o=
 const inBox=(o,x,y,z,r=0)=>{if(y>o.H+r)return false;const dx=x-o.x,dz=z-o.z,a=dx*o.c-dz*o.s,b=dx*o.s+dz*o.c;return Math.abs(a)<o.w+r&&Math.abs(b)<o.d+r};
 /* is there something solid at this point (site metres, y above the ground)? */
 const hit=(x,y,z,r=0)=>{const q=cells.get(Math.floor(x/SOL)+','+Math.floor(z/SOL));return q?q.find(o=>inBox(o,x,y,z,r)):undefined};
+
+/* ── plants and rocks in groups, so that the ones behind you or too small to see cost nothing.
+   L: list of {m: where it stands, h: how tall in metres, c: colour}, S: size of a group, lo: a simpler shape for far away */
+const veg=[],vC=V(),split=(par,geo,mt,L,{S=1e6,cast=true,lo=null}={})=>{const B=new Map();for(const q of L){const e=q.m.elements,k=Math.floor(e[12]/S)+','+Math.floor(e[14]/S);B.has(k)?B.get(k).push(q):B.set(k,[q])}
+ for(const l of B.values()){l.sort((a,b)=>b.h-a.h);const m=new T.InstancedMesh(geo,mt,l.length);l.forEach((q,i)=>{m.setMatrixAt(i,q.m);if(q.c)m.setColorAt(i,q.c)});m.castShadow=cast;m.receiveShadow=true;m.computeBoundingSphere();m.matrixAutoUpdate=false;par.add(m);veg.push({m,geo,lo,H:l.map(q=>q.h),c:m.boundingSphere.center,r:m.boundingSphere.radius})}};
+/* called for every picture: leave out plants smaller than about one dot. o: where the site stands in the scene */
+const lod=(cam,o,H)=>{const k=2*Math.tan(cam.fov*D/2)/H;vC.copy(cam.position).sub(o);for(const v of veg){const d=Math.max(1,vC.distanceTo(v.c)-v.r)*k,cut=d*1.1;let a=0,b=v.H.length;while(a<b){const m=(a+b)>>1;v.H[m]>=cut?a=m+1:b=m}v.m.visible=a>0;v.m.count=a;if(v.lo)v.m.geometry=v.H[0]<d*32?v.lo:v.geo}};
 
 /* ── the city, the town, roads and cars. They are part of the launch site's scene */
 const sag=(x,z)=>-(x*x+z*z)/(2*RE);let cars=null,carsBig=null,paths=[],truckPath=null;const rnd=(()=>{let s=4242;return(a=1,b=0)=>{s=(s*16807)%2147483647;return b+(a-b)*s/2147483647}})();
@@ -111,7 +127,7 @@ const city=(par,tree)=>{const {std}=PARTS,{x:cx,z:cz,nx,nz:nk,B:S}=CITY,W=nx*S,H
  lots(par,bx,wall(windows(6,4,'#ffffff',['#33424d','#2a3640','#3f515e'],.1)),low);lots(par,bx,wall(windows(9,12,'#ffffff',['#2f3e49','#3b4d59','#24313a'],.08)),mid);lots(par,bx,wall(windows(10,34,'#dfe6ea',['#4d6f86','#3f6078','#5b7f96','#35536a'],.05),.22,.55),high);lots(par,bx,[roof,roof],top);lots(par,bx,[std(0xffffff,1),std(0xffffff,1)],grass,false);plant(par,tree,trees);
  /* cars go round every block, always turning right */
  for(let i=0;i<nx;i++)for(let j=0;j<nk;j++){const a=S/2-2.900,X=x0+(i+.5)*S,Z=z0+(j+.5)*S,o=[],R=5;for(const [sx,sz,a0] of [[1,1,0],[-1,1,Math.PI/2],[-1,-1,Math.PI],[1,-1,Math.PI*1.500]])for(let q=0;q<=3;q++){const t=a0+q/3*Math.PI/2;o.push([X+sx*(a-R)+Math.cos(t)*R,Z+sz*(a-R)+Math.sin(t)*R])}const e=i===0||j===0||i===nx-1||j===nk-1;const t=loop(o);paths.push({t,v:rnd(12,8),n:e?2:3,o:rnd(400)})}};
-const plant=(par,tree,L)=>{const m=new T.InstancedMesh(tree.geo,tree.mat,L.length),q=new T.Matrix4,c=new T.Color;L.forEach(([x,z,s,y=0],i)=>{m.setMatrixAt(i,q.makeRotationY(rnd(TAU)).scale(V(s*1.150,s,s*1.150)).setPosition(x,sag(x,z)+y+s*.42,z));const k=rnd(1.100,.6);m.setColorAt(i,c.setRGB(.42*k,.52*k,.28*k))});m.castShadow=true;m.computeBoundingSphere();par.add(m)};
+const plant=(par,tree,L)=>split(par,tree.geo,tree.mat,L.map(([x,z,s,y=0])=>{const m=new T.Matrix4().makeRotationY(rnd(TAU)).scale(V(s*1.15,s,s*1.15)).setPosition(x,sag(x,z)+y+s*.42,z),k=rnd(1.1,.6);return{m,h:s,c:new T.Color().setRGB(.42*k,.52*k,.28*k)}}),{S:360});
 const town=(par,tree)=>{const {std}=PARTS,{x:cx,z:cz}=TOWN,m=SITE.mats().asph,body=[],roof=[],trees=[],lawn=[],cols=['#f0e6d2','#e6d3b8','#dfe5e6','#f2d9c4','#cfdccb','#f4f0e6'],rc=['#9b4a34','#7d3f30','#5b6066','#8a5a3c'];
  /* a round road with a green in the middle, and two streets across */
  const ring=[];for(let i=0;i<=48;i++){const a=i/48*TAU;ring.push([cx+Math.cos(a)*180,cz+Math.sin(a)*180])}par.add(ribbon(ring,10,m,.07));const cr=[[[cx-400,cz],[cx-184,cz]],[[cx+184,cz],[cx+400,cz]],[[cx,cz-184],[cx,cz-400]]].map(([a,b])=>Array.from({length:9},(_,i)=>[lerp(a[0],b[0],i/8),lerp(a[1],b[1],i/8)]));for(const q of cr)par.add(ribbon(q,9,m,.08));
@@ -127,15 +143,20 @@ const make=(site)=>{const tree=site.userData.tree;group=new T.Group();/* tiles l
  const m=SITE.mats().asph,g=new T.Group();site.add(g);g.name='land';site.userData.land=g;const L=line('main');g.add(ribbon(L.filter(q=>q[0]<-735),11,m,.055,75));g.add(ribbon(line('town'),10,m,.055,75));city(g,tree);town(g,tree);
  truckPath=track(L);paths.push({t:truckPath,v:13,n:Math.round(truckPath.L/170),o:85,skip:0},{t:track(line('town')),v:14,n:26,o:20});
  let n=0;const list=[];for(const p of paths)for(let i=0;i<p.n;i++){if(p.skip===i&&p.t===truckPath)continue;list.push({p,off:p.t===truckPath?i*p.t.L/p.n:p.o+i*p.t.L/p.n+rnd(6),big:rnd()<.11})}
- const mt=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25,envMapIntensity:.8});const S=list.filter(q=>!q.big),K=list.filter(q=>q.big);for(const [a,geo,k] of [[S,carGeo(),1.200],[K,vanGeo(),1.050]]){const o=new T.InstancedMesh(geo,mt(),a.length),c=new T.Color;o.frustumCulled=false;o.castShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);a.forEach((q,i)=>o.setColorAt(i,c.set(COL[(rnd(COL.length))|0])));o.userData={a,k};g.add(o);if(a===S)cars=o;else carsBig=o}
+ const mt=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25,envMapIntensity:.8});const S=list.filter(q=>!q.big),K=list.filter(q=>q.big);for(const [a,geo,k] of [[S,carGeo(),1.200],[K,vanGeo(),1.050]]){const o=new T.InstancedMesh(geo,mt(),a.length),c=new T.Color;o.frustumCulled=false;o.castShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);a.forEach((q,i)=>{c.set(COL[(rnd(COL.length))|0]);q.c=[c.r,c.g,c.b];o.setColorAt(i,c)});o.instanceColor.setUsage(T.DynamicDrawUsage);o.userData={a,k};g.add(o);if(a===S)cars=o;else carsBig=o}
  for(const q of ISLES)isle(g,q,site);
  /* what planes and rockets can bump into on the launch site itself */
  solid(6,-33,14,14,133,0,'launch tower');solid(-430,-430,172,132,168,.42,'rocket building');{const c=Math.cos(.42),s=Math.sin(.42);solid(-430-140*c,-430+140*s,110,120,48,.42,'rocket building');solid(-430+150*c+10*s,-430-150*s+10*c,90,40,20,.42,'office')}solid(120,-40,16,16,54,0,'water tower');for(const [x,z,r] of [[-150,-95,11],[-186,-108,11],[170,-120,9]])solid(x,z,r*2,r*2,r*2.300,0,'fuel tank');for(const [x,z,H] of [[-88,-70,150],[92,-66,150],[4,-150,160]])solid(x,z,4,4,H,0,'lightning mast');for(const p of site.userData.pads)solid(p.position.x,p.position.z-26,11,11,120,0,'launch tower');
  return group};
 /* where everything on the roads is, t in seconds. The fuel truck drives in the same line of cars */
 const o_=[{x:0,z:0,yaw:0}],mm=new T.Matrix4(),qq=new T.Quaternion(),yy=V(0,1,0),sc=V(),pp=V();
-const traffic=(t,truck)=>{const o=o_[0];if(truck){along(truckPath,t*13+640,o);truck.position.set(o.x,.06+sag(o.x,o.z),o.z);truck.rotation.y=o.yaw;for(const w of truck.userData.w)w.rotation.z=-t*13/.55}
- for(const c of [cars,carsBig]){if(!c)continue;const {a,k}=c.userData;sc.setScalar(k);for(let i=0;i<a.length;i++){const q=a[i];along(q.p.t,t*q.p.v+q.off+(q.p.t===truckPath?640:0),o);c.setMatrixAt(i,mm.compose(pp.set(o.x,sag(o.x,o.z)+.1,o.z),qq.setFromAxisAngle(yy,o.yaw),sc))}c.instanceMatrix.needsUpdate=true}};
+/* only the cars you can see are worked out and drawn: cam and o say where you are and which way you look */
+const cL=V(),cF=V(),round=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const [x,z] of p.t.o){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z)}return p.bb={x:(a+b)/2,z:(c+d)/2,r:len(b-a,d-c)/2+10}};
+const traffic=(t,truck,cam,O,H)=>{const o=o_[0];if(truck){along(truckPath,t*13+640,o);truck.position.set(o.x,.06+sag(o.x,o.z),o.z);truck.rotation.y=o.yaw;for(const w of truck.userData.w)w.rotation.z=-t*13/.55}
+ if(!cars)return;let far=9e9;if(cam){cL.copy(cam.position).sub(O);cam.getWorldDirection(cF);far=1.7*H/(2*Math.tan(cam.fov*D/2))}
+ for(const c of [cars,carsBig]){const {a,k}=c.userData,C=c.instanceColor.array;let n=0,near=false;sc.setScalar(k);for(let i=0;i<a.length;i++){const q=a[i],b=q.p.bb||round(q.p);if(cam&&len(b.x-cL.x,b.z-cL.z)-b.r>far)continue;along(q.p.t,t*q.p.v+q.off+(q.p.t===truckPath?640:0),o);const y=sag(o.x,o.z)+.1;if(cam){const x=o.x-cL.x,u=y-cL.y,z=o.z-cL.z,d=Math.sqrt(x*x+u*u+z*z);if(d>far||d>260&&x*cF.x+u*cF.y+z*cF.z<d*.35)continue;if(d<600)near=true}else near=true;
+   c.setMatrixAt(n,mm.compose(pp.set(o.x,y,o.z),qq.setFromAxisAngle(yy,o.yaw),sc));C[n*3]=q.c[0];C[n*3+1]=q.c[1];C[n*3+2]=q.c[2];n++}
+  c.count=n;c.visible=n>0;c.castShadow=near;if(n)c.instanceMatrix.needsUpdate=c.instanceColor.needsUpdate=true}};
 
 /* ── islands you can walk on: finer ground, palm trees, rocks and a hut */
 const isle=(par,q,site)=>{const A=56,R=44,pos=[],col=[],uv=[],I=[],c=new T.Color(),sand=new T.Color(0xe2cd9a),wet=new T.Color(0xa88f62),grass=new T.Color(0x5d7f34),dark=new T.Color(0x3b5a26),rock=new T.Color(0x6b6259),ash=new T.Color(0x3a3431),y0=sag(q.x,q.z);
@@ -144,9 +165,9 @@ const isle=(par,q,site)=>{const A=56,R=44,pos=[],col=[],uv=[],I=[],c=new T.Color
  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,map:grit()}));m.receiveShadow=true;m.position.set(q.x,y0,q.z);par.add(m);q.mesh=m;
  const spot=(lo,hi)=>{for(let k=0;k<90;k++){const a=rnd(TAU),r=q.r*Math.sqrt(rnd(.9)),x=q.x+Math.cos(a)*r,z=q.z+Math.sin(a)*r,H=isleH(q,x,z);if(H>lo&&H<hi&&Math.hypot(isleH(q,x+3,z)-H,isleH(q,x,z+3)-H)<2)return[x,z,H]}return null};
  /* palms along the beach, bushes higher up. trees: things you cannot walk through */
- q.trees=[];const pg=site.userData.palms,mk=(n,geo,mt,fn,f2)=>{const o=new T.InstancedMesh(geo,mt,n);let k=0;for(let i=0;i<n;i++){const M=fn(i);if(M){o.setMatrixAt(k,M);if(f2)o.setColorAt(k,f2());k++}}o.count=k;o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();par.add(o);return o},PN=Math.round(q.r/(q.v?7:4.200)),pm=[];
+ q.trees=[];const pg=site.userData.palm,mk=(n,geo,mt,fn,f2,tall=1,lo)=>{const l=[];for(let i=0;i<n;i++){const m=fn(i);if(m)l.push({m:m.clone(),h:tall*len(m.elements[4],len(m.elements[5],m.elements[6])),c:f2&&f2()})}split(par,geo,mt,l,{lo})},PN=Math.round(q.r/(q.v?7:4.200)),pm=[];
  for(let i=0;i<PN;i++){const s=spot(1.700,q.v?14:12);if(!s||pm.some(p=>Math.hypot(p[0]-s[0],p[1]-s[1])<6)||Math.hypot(s[0]-q.x,s[1]-q.z)<26&&!q.v)continue;const k=rnd(1.700,1);pm.push(s);s.k=k;q.trees.push([s[0],s[1],.5]);s.m=mm.compose(V(s[0],s[2]+sag(s[0],s[1])-.15,s[1]),new T.Quaternion().setFromEuler(new T.Euler(rnd(.16,-.16),rnd(TAU),rnd(.16,-.16))),V(k,k,k)).clone()}
- if(pg)for(const p of pg)mk(pm.length||1,p.geometry,p.material,i=>pm[i]?.m);
+ for(const [geo,mt,lo] of pg)mk(pm.length,geo,mt,i=>pm[i].m,null,8.5,lo);
  const tr=site.userData.tree,bush=[];for(let i=0;i<(q.v?40:70);i++){const s=spot(4.500,q.H*.7);if(s)bush.push(s)}mk(Math.max(1,bush.length),tr.geo,tr.mat,i=>{const s=bush[i],k=rnd(2.800,1);return s&&new T.Matrix4().makeRotationY(rnd(TAU)).scale(V(k*1.300,k,k*1.300)).setPosition(s[0],s[2]+sag(s[0],s[1])+k*.36,s[1])},()=>{const k=rnd(1.100,.6);return new T.Color().setRGB(.4*k,.52*k,.24*k)});
  const rg=new T.IcosahedronGeometry(1,1),rp=rg.attributes.position;for(let i=0;i<rp.count;i++){const k=1+.22*nz(rp.getX(i)*2,rp.getY(i)*2,rp.getZ(i)*2);rp.setXYZ(i,rp.getX(i)*k,rp.getY(i)*k*.72,rp.getZ(i)*k)}rg.computeVertexNormals();
  mk(26,rg,new T.MeshStandardMaterial({color:0x8a8178,roughness:.95,flatShading:true}),()=>{const s=spot(-.8,q.H);if(!s)return null;const k=rnd()<.2?rnd(4.500,2.200):rnd(1.400,.4);if(k>1){q.trees.push([s[0],s[1],k*.95])}return new T.Matrix4().makeRotationY(rnd(TAU)).scale(V(k*rnd(1.300,.8),k,k)).setPosition(s[0],s[2]+sag(s[0],s[1])+k*.2,s[1])});
@@ -157,5 +178,5 @@ const isle=(par,q,site)=>{const A=56,R=44,pos=[],col=[],uv=[],I=[],c=new T.Color
  else if(q.id==='whale'){const b=std(0xe9e2d0,.8);for(let i=0;i<9;i++)for(const s of [-1,1]){const k=1-Math.abs(i-3)*.11;add(o,PARTS.tube([[0,.5,i*2.700],[s*4.200*k,1.600,i*2.700+.4],[s*4.600*k,5.500*k,i*2.700+.6],[s*1.100,8.200*k,i*2.700+.3]],.28,18),b)}add(o,PARTS.tube([[0,.6,-6],[0,.5,6],[0,.5,24]],.55,20),b);add(o,new T.SphereGeometry(2.600,18,12),b,0,1.300,-7.500).scale.set(1,.7,1.900);put(q.x-q.r*.3,q.z+q.r*.5,.6)}
  if(q.v){const l=new T.Mesh(new T.CircleGeometry(33,32),new T.MeshBasicMaterial({color:new T.Color(5,1.100,.16)}));l.rotation.x=-Math.PI/2;l.position.set(q.x,q.H*.72+3.200+sag(q.x,q.z),q.z);par.add(l);q.lava=l}};
 let gt=null;const grit=()=>{if(gt)return gt;const c=MODELS.mk(256,256),x=c.getContext('2d');x.fillStyle='#e8e8e8';x.fillRect(0,0,256,256);for(let i=0;i<9000;i++){const v=rnd();x.fillStyle=`rgba(${v<.55?'60,50,40':'255,255,255'},${rnd(.22)})`;x.fillRect(rnd(256),rnd(256),rnd(3,1),rnd(3,1))}gt=new T.CanvasTexture(c);gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.colorSpace=T.SRGBColorSpace;gt.anisotropy=4;return gt};
-return{h,hx,slope,draw,clear,make,hit,solid,traffic,roadD,isleH,isleAt,nz,ss,sag,lines:line,ISLES,FUJY,CITY,TOWN,set pads(v){PADS=v;clear()},get group(){return group},get n(){return{tiles:tiles.size,shown:show.length,queue:queue.length}},get show(){return show}};
+return{h,hx,slope,draw,clear,get mats(){return[mat||=WORLD.landMat(false),matS||=WORLD.landMat(true)]},split,lod,make,hit,solid,traffic,roadD,isleH,isleAt,nz,ss,sag,lines:line,ISLES,FUJY,CITY,TOWN,set pads(v){PADS=v.map(p=>({...p,k:Math.cos(p.r*2.6/RE)-1e-9}));clear()},get group(){return group},get n(){return{tiles:tiles.size,shown:show.length,queue:queue.length}},get show(){return show}};
 })();

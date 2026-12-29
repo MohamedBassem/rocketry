@@ -65,9 +65,9 @@ vec3 ground(vec3 p,vec3 n,vec3 d,float t,vec2 uv,vec2 dx,vec2 dy,out float wat){
  float nr=smoothstep(14.,.8,t)*(1.-wat);if(nr>0.){vec2 q=uv*vec2(4021.,2010.);vec4 b=n4(q*.31),c=n4(q*2.3),e=n4(q*9.);vec3 g=far*(.5+(b.r*.5+c.g*.35+e.r*.3)*.9);g=mix(g,far*vec3(.5,.64,.42),smoothstep(.54,.62,c.b*.6+e.b*.4)*.7);g=mix(g,far*vec3(1.35,1.2,.9),smoothstep(.6,.68,b.g*.7+c.r*.3)*.6);far=mix(far,g,nr);}}
  if(w>0.){vec2 q=p.xz;vec4 a=n4(q*.045),b=n4(q*.31+.2),c=n4(q*2.3+.7),e=n4(q*17.),f=n4(q*83.+.1);
   float coast=1.15+(a.g-.5)*1.4*smoothstep(1.,5.,abs(q.y))+(b.r-.5)*.12+sin(q.y*.7)*.12;float s=q.x-coast+(c.r-.5)*.015;float lag=smoothstep(.6,.64,a.r+.12*(b.g-.5)+.03*(c.g-.5))*smoothstep(.75,1.4,ds);
-  float veg=b.r*.5+c.g*.35+e.r*.3;vec3 grass=mix(vec3(.105,.12,.036),vec3(.21,.2,.075),smoothstep(.35,.75,veg));vec3 scrub=mix(vec3(.022,.04,.012),vec3(.05,.075,.022),e.g);vec3 l=mix(grass,scrub,smoothstep(.5,.6,b.b*.6+c.b*.3+e.b*.16)*smoothstep(.12,.32,ds));vec4 y=n4(q*390.);l*=.42+.75*f.r+.5*mix(y.r,.5,smoothstep(.05,.35,t))+.3*(e.r-.5);
+  float veg=b.r*.5+c.g*.35+e.r*.3;vec3 grass=mix(vec3(.105,.12,.036),vec3(.21,.2,.075),smoothstep(.35,.75,veg));vec3 scrub=mix(vec3(.022,.04,.012),vec3(.05,.075,.022),e.g);vec3 l=mix(grass,scrub,smoothstep(.5,.6,b.b*.6+c.b*.3+e.b*.16)*smoothstep(.12,.32,ds));float y=t<.35?n4(q*390.).r:.5;l*=.42+.75*f.r+.5*mix(y,.5,smoothstep(.05,.35,t))+.3*(e.r-.5);
   l=mix(l,vec3(.42,.36,.26)*(.75+.5*f.g),smoothstep(-.075,-.045,s+(e.b-.5)*.03));l=mix(l,vec3(.25,.2,.14),smoothstep(-.012,-.004,s));float sea=max(smoothstep(-.004,.003,s),lag);vec3 water=mix(mix(vec3(.03,.13,.14),vec3(.006,.045,.09),smoothstep(0.,1.2,s)),vec3(.02,.045,.04),lag*step(s,0.));
-  float fo=smoothstep(.62,.8,n4(q*vec2(9.,3.)+vec2(uT*.012,0.)).r+.35*exp(-abs(s-.02-.012*sin(uT*.4+q.y*7.))*70.))*exp(-max(s,0.)*16.)*step(0.,s);water+=fo*.7;vec3 lc=mix(l,water,sea);far=mix(far,lc,w);wat=mix(wat,sea,w);}
+  float fo=0.;if(s>=0.&&s<.6)fo=smoothstep(.62,.8,n4(q*vec2(9.,3.)+vec2(uT*.012,0.)).r+.35*exp(-abs(s-.02-.012*sin(uT*.4+q.y*7.))*70.))*exp(-max(s,0.)*16.)*step(0.,s);water+=fo*.7;vec3 lc=mix(l,water,sea);far=mix(far,lc,w);wat=mix(wat,sea,w);}
  return far;}
 `,groundFS=`/* rolling waves: slope in x and y, height in z. Short ones fade out first with distance */
 vec3 wave(vec2 p,float t){vec3 o=vec3(0);for(int i=0;i<6;i++){float f=float(i),L=96.*pow(.6,f),k=6.2831853/L,a=2.5+f*1.9+sin(f*4.3)*.9,A=L*.0125;vec2 e=vec2(cos(a*.35+2.6),sin(a*.9)*.75);e=normalize(e);float s=k*dot(e,p)-sqrt(9.8*k)*uT*1.05,w=A*exp(-t*62./L),c=sin(s);o+=vec3(e*w*k*cos(s)*(1.+.5*c),w*(c+.28*cos(2.*s)));}return o;}
@@ -119,10 +119,10 @@ const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1,B
 const size=()=>{W=innerWidth;H=innerHeight;const pr=testScale||Math.min(devicePixelRatio||1,1.75,Math.max(.8,Math.sqrt(BUDGET/(W*H))))*scale;rd.setPixelRatio(pr);rd.setSize(W,H,false);const w=Math.max(2,W*pr|0),h=Math.max(2,H*pr|0),o={type:T.HalfFloatType,depthBuffer:false};rt?.dispose();airT?.dispose();mips.forEach(m=>m.dispose());rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:AA});
  airT=new T.WebGLMultipleRenderTargets(Math.ceil(w*AIR),Math.ceil(h*AIR),2,{...o,minFilter:T.NearestFilter,magFilter:T.NearestFilter});U.uAir.value.set(airT.width/w,airT.height/h);U.tA.value=airT.texture[0];U.tB.value=airT.texture[1];mips=[];for(let i=1;i<=6;i++)mips.push(new T.WebGLRenderTarget(Math.max(2,w>>i),Math.max(2,h>>i),o));cam.aspect=W/H;cam.updateProjectionMatrix()};
 
-const init=(cv,imgs)=>{rd=new T.WebGLRenderer({canvas:cv,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});rd.outputColorSpace=T.LinearSRGBColorSpace;rd.toneMapping=T.NoToneMapping;rd.shadowMap.enabled=true;rd.shadowMap.autoUpdate=false;rd.shadowMap.type=T.PCFSoftShadowMap;rd.autoClear=false;
+const init=(cv,imgs)=>{rd=new T.WebGLRenderer({canvas:cv,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});rd.outputColorSpace=T.LinearSRGBColorSpace;rd.toneMapping=T.NoToneMapping;rd.debug.checkShaderErrors=!!window.__test;/* asking for errors makes the game wait for every shader */rd.shadowMap.enabled=true;rd.shadowMap.autoUpdate=false;rd.shadowMap.type=T.PCFSoftShadowMap;rd.autoClear=false;
  rd.getContext().getExtension('EXT_color_buffer_float');cam=new T.PerspectiveCamera(42,1,1,1e5);quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;qscene.add(quad);
  const mkT=(im,srgb)=>{const t=new T.Texture(im);t.wrapS=T.RepeatWrapping;t.anisotropy=touch?4:8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.flipY=!(typeof ImageBitmap!=='undefined'&&im instanceof ImageBitmap);t.needsUpdate=true;return t};
- U.tE.value=mkT(imgs[0],true);U.tM.value=mkT(imgs[1]);U.tN.value=MODELS.noiseTex(256,(d,n)=>{for(let k=0;k<4;k++){const l=MODELS.layers(n,[4,8,16,32,64]);let a=1,b=0;for(const v of l){a=Math.min(a,v);b=Math.max(b,v)}for(let i=0;i<n*n;i++)d[i*4+k]=k===3?255:(l[i]-a)/(b-a)*255}});U.tN.value.anisotropy=touch?4:16;
+ U.tE.value=mkT(imgs[0],true);U.tM.value=mkT(imgs[1]);U.tN.value=MODELS.noiseTex(256,(d,n)=>{for(let k=0;k<4;k++){const l=MODELS.layers(n,[4,8,16,32,64]);let a=1,b=0;for(const v of l){a=Math.min(a,v);b=Math.max(b,v)}for(let i=0;i<n*n;i++)d[i*4+k]=k===3?255:(l[i]-a)/(b-a)*255}});U.tN.value.anisotropy=touch?2:16;
  skyT=new T.WebGLRenderTarget(SKY[0],SKY[1],{type:T.HalfFloatType,depthBuffer:false,wrapS:T.RepeatWrapping});U.tS.value=skyT.texture;skyM=sm(skyFS,{uTile:{value:new T.Vector4}});airM=sm(earthLib+airFS,U,{out:'layout(location=0) out vec4 o;layout(location=1) out vec4 o1;'});
  earthM=sm(earthLib+groundLib+groundFS,U,{vs:'out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}',out:'in vec2 vUv;out vec4 o;',m:{depthTest:true}});earthQ=new T.Mesh(quad.geometry,earthM);earthQ.frustumCulled=false;lineScene.add(earthQ);size()};
 /* paint one tile of the deep sky per frame, so no frame is slow */
@@ -184,17 +184,42 @@ const adapt=dt=>{if(dt>.12)return;if(skip>0){skip--;return}acc+=dt;if(++cnt<40)r
  else{was=null;if(++good>6)tried=false;if(good>need&&lv>0){good=0;tried=true;setLv(lv-1)}}};
 /* hills and mountains: real shapes with the same ground colours as the Earth behind them, plus rock where it is steep and
    snow high up. The air in front of them is worked out in a few steps */
-const landFS=`in vec3 vp,vn;in float vh;void main(){if(vh<.06)discard;float t=max(length(vp)*1e-3,1e-4);vec3 d=vp/(t*1e3),p=uCam+vp*1e-3,n=normalize(p+vec3(0.,R,0.)),N=normalize(vn);vec2 uv=geoUv(n),dx=dFdx(uv),dy=dFdy(uv);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);dx=clamp(dx,-.02,.02);dy=clamp(dy,-.02,.02);
- float wat;vec3 al=ground(p,n,d,t,uv,dx,dy,wat);al=mix(al,vec3(.105,.13,.04)*(.7+.6*n4(uv*vec2(4021.,2010.)*6.).r),wat*smoothstep(.1,1.5,vh));vec2 q=length(p.xz)<60.&&n.y>0.?p.xz:uv*vec2(4021.,2010.);vec4 a=n4(q*1.7+.3),b=n4(q*9.+.1),c=n4(q*47.);float up=smoothstep(4.,45.,vh),sl=1.-dot(N,n),la=abs(uv.y-.5);
+const landFS=`in vec3 vp,vn,va,vr,vs;in vec4 vg;in float vh;
+/* the same colours as ground() above, without everything a hill never has: beach, lagoon and sea. vg: colour and water from
+   the map of the whole Earth. Its dots are a kilometre wide, so reading it at the corners is enough */
+vec3 hill(vec3 p,vec3 n,float t,vec2 uv,vec2 q){float ds=length(p.xz),w=n.y>0.&&ds<30.?1.-smoothstep(10.,24.,ds+n4(p.xz*.02).r*10.-5.):0.;vec3 far=vec3(0);
+ if(w<.999){float det=n4(uv*vec2(400.,200.)).r,wat=smoothstep(.35,.65,vg.a);far=vg.rgb*(.7+.75*det)*1.25;
+ float nr=smoothstep(14.,.8,t)*(1.-wat);if(nr>0.){vec2 k=uv*vec2(4021.,2010.);vec4 b=n4(k*.31),c=n4(k*2.3),e=n4(k*9.);vec3 g=far*(.5+(b.r*.5+c.g*.35+e.r*.3)*.9);g=mix(g,far*vec3(.5,.64,.42),smoothstep(.54,.62,c.b*.6+e.b*.4)*.7);g=mix(g,far*vec3(1.35,1.2,.9),smoothstep(.6,.68,b.g*.7+c.r*.3)*.6);far=mix(far,g,nr);}
+ if(wat>0.)far=mix(far,mix(vg.rgb*vec3(.62,.8,.95)+vec3(0.,.004,.008),vec3(.105,.13,.04)*(.7+.6*n4(uv*vec2(4021.,2010.)*6.).r),smoothstep(.1,1.5,vh)),wat);}
+ if(w>0.){vec4 b=n4(q*.31+.2),c=n4(q*2.3+.7),e=n4(q*17.);float f=t<7.?mix(n4(q*83.+.1).r,.5,smoothstep(5.,7.,t)):.5,y=t<.35?n4(q*390.).r:.5;
+  float veg=b.r*.5+c.g*.35+e.r*.3;vec3 grass=mix(vec3(.105,.12,.036),vec3(.21,.2,.075),smoothstep(.35,.75,veg)),scrub=mix(vec3(.022,.04,.012),vec3(.05,.075,.022),e.g),l=mix(grass,scrub,smoothstep(.5,.6,b.b*.6+c.b*.3+e.b*.16)*smoothstep(.12,.32,ds));
+  l*=.42+.75*f+.5*mix(y,.5,smoothstep(.05,.35,t))+.3*(e.r-.5);far=mix(far,l,w);}
+ return far;}
+void main(){
+#ifdef SHORE
+ if(vh<.06)discard;
+#endif
+ float t=max(length(vp)*1e-3,1e-4);vec3 d=vp/(t*1e3),p=uCam+vp*1e-3,n=normalize(p+vec3(0.,R,0.)),N=normalize(vn);vec2 uv=geoUv(n),q=length(p.xz)<60.&&n.y>0.?p.xz:uv*vec2(4021.,2010.);vec3 al=hill(p,n,t,uv,q);vec4 a=n4(q*1.7+.3),b=n4(q*9.+.1),c=n4(q*47.);float up=smoothstep(4.,45.,vh),sl=1.-dot(N,n),la=abs(uv.y-.5);
  al=mix(al,al*vec3(.62,.8,.5),up*smoothstep(.44,.58,a.r*.6+b.g*.4)*.75);al*=1.+(b.r-.5)*.5*up+(c.g-.5)*.5*up*smoothstep(3.,.2,t);
  vec3 rock=mix(vec3(.2,.17,.14),vec3(.34,.3,.26),b.b)*(.7+.6*c.r);al=mix(al,rock,clamp(smoothstep(.1,.24,sl+(b.g-.5)*.12)+smoothstep(700.,1150.,vh+(a.g-.5)*500.),0.,1.)*.92);
  float line=mix(1130.,120.,smoothstep(.2,.42,la)),sn=smoothstep(line,line+170.,vh+(b.r-.5)*260.+(a.b-.5)*240.-sl*500.);al=mix(al,vec3(.86,.89,.94)*(.86+.2*c.b),sn);
- float nl=dot(N,uSun),g=dot(n,uSun);vec3 st=sunT(vh*1e-3,g);vec2 ap=gl_FragCoord.xy*uAir-.5,af=fract(ap);ivec2 ai=ivec2(floor(ap)),am=textureSize(tA,0)-1;vec4 A=vec4(0),B=vec4(0);for(int i=0;i<4;i++){ivec2 k=ivec2(i&1,i>>1),e=clamp(ai+k,ivec2(0),am);vec2 w=mix(1.-af,af,vec2(k));A+=texelFetch(tA,e,0)*w.x*w.y;B+=texelFetch(tB,e,0)*w.x*w.y;}
+ float nl=dot(N,uSun),g=dot(n,uSun);vec3 st=vs;float hw=smoothstep(2.6,3.4,uH);vec2 ap=gl_FragCoord.xy*uAir-.5,af=fract(ap);ivec2 ai=ivec2(floor(ap)),am=textureSize(tA,0)-1;vec4 A=vec4(0),B=vec4(0);for(int i=0;i<4;i++){ivec2 k=ivec2(i&1,i>>1),e=clamp(ai+k,ivec2(0),am);vec2 w=mix(1.-af,af,vec2(k));if(hw>0.)A+=texelFetch(tA,e,0)*w.x*w.y;B+=texelFetch(tB,e,0)*w.x*w.y;}
  vec3 bg=al*(SE*max(nl,0.)*st*mix(1.,B.a,.8)*smoothstep(-.02,.06,g)+vec3(.2,.31,.5)*.62*smoothstep(-.14,.35,g)*(.72+.28*dot(N,n)));
- float sd=dot(d,uSun),pr=.75*.0796*(1.+sd*sd),pm=.0796*(1.-.5776)/pow(1.5776-1.52*sd,1.5);vec3 acc=vec3(0),tr=vec3(1);for(int i=0;i<4;i++){float x=(float(i)+.5)*.25*t,h=sqrt(max((R+uH)*(R+uH)+x*x+2.*(R+uH)*dot(uUp,d)*x,0.))-R,rr=exp(-max(h,0.)/HR),mm=exp(-max(h,0.)/HM);vec3 se=BR*rr+BM*mm,s2=sunT(max(h,0.),g+sqrt(max(h,0.)*2./R)*.9),ins=((BR*rr*pr+BM*mm*pm)*s2*13.*SE/2.7*1.55+BR*rr*vec3(.055,.06,.065)*smoothstep(-.2,.3,g)*SE*1.15),e=exp(-se*t*.25);acc+=tr*ins*(1.-e)/max(se,1e-7);tr*=e;}
- float w=smoothstep(2.6,3.4,uH);o=vec4(mix(acc,A.rgb,w)+mix(tr,B.rgb,w)*bg,1.);}`;
-const landMat=()=>sm(earthLib+groundLib+'uniform vec2 uAir;'+landFS,U,{vs:'in float ht;out vec3 vp,vn;out float vh;void main(){vec4 w=modelMatrix*vec4(position,1.);vp=w.xyz-cameraPosition;vn=normal;vh=ht;gl_Position=projectionMatrix*viewMatrix*w;}',out:'out vec4 o;',m:{depthTest:true,depthWrite:true}});
+ o=vec4(mix(va,A.rgb,hw)+mix(vr,B.rgb,hw)*bg,1.);}`;
+/* the air between you and the hills changes slowly, so it is worked out once per corner and not for every dot */
+const landVS=earthLib+`in float ht;out vec3 vp,vn,va,vr,vs;out vec4 vg;out float vh;void main(){vec4 w=modelMatrix*vec4(position,1.);vp=w.xyz-cameraPosition;vn=normal;vh=ht;gl_Position=projectionMatrix*viewMatrix*w;
+ float t=max(length(vp)*1e-3,1e-4);vec3 d=vp/(t*1e3),n=normalize(uCam+vp*1e-3+vec3(0.,R,0.));float g=dot(n,uSun);vec2 uv=geoUv(n);vg=vec4(textureLod(tE,uv,0.).rgb,textureLod(tM,uv,0.).b);vs=sunT(ht*1e-3,g);if(uH>3.4){va=vec3(0);vr=vec3(1);return;}
+ float sd=dot(d,uSun),pr=.75*.0796*(1.+sd*sd),pm=.0796*(1.-.5776)/pow(1.5776-1.52*sd,1.5);vec3 acc=vec3(0),tr=vec3(1);for(int i=0;i<4;i++){float x=(float(i)+.5)*.25*t,h=sqrt(max((R+uH)*(R+uH)+x*x+2.*(R+uH)*dot(uUp,d)*x,0.))-R,rr=exp(-max(h,0.)/HR),mm=exp(-max(h,0.)/HM);vec3 se=BR*rr+BM*mm,s2=sunT(max(h,0.),g+sqrt(max(h,0.)*2./R)*.9),ins=((BR*rr*pr+BM*mm*pm)*s2*13.*SE/2.7*1.55+BR*rr*vec3(.055,.06,.065)*smoothstep(-.2,.3,g)*SE*1.15),e=exp(-se*t*.25);acc+=tr*ins*(1.-e)/max(se,1e-7);tr*=e;}va=acc;vr=tr;}`;
+/* shore: this tile meets flat land or the sea, so parts of it are cut away. Tiles without a shore are quicker to draw */
+const landMat=shore=>sm((shore?'\n#define SHORE\n':'')+earthLib+'uniform sampler2D tA,tB;uniform vec2 uAir;'+landFS,U,{vs:'precision highp float;'+landVS,out:'out vec4 o;',m:{depthTest:true,depthWrite:true}});
 /* make it morning over a place: u points from Earth's centre to it. Without u it is morning at the launch site */
 const dayAt=u=>{SUN.copy(SUN0);if(u)SUN.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),u))};
-return{landMat,setPlace,dayAt,setFlame:f=>{flame=FL[f]||null},init,size,frame,shot,skyStep,makeEnv,smoke,plumes,line,adapt,get stats(){return{fps:Math.round(fps),lv,w:rt.width,h:rt.height,air:airT.width+'x'+airT.height}},shadows(){rd.shadowMap.needsUpdate=true},SUN,LIGHT,U,get cam(){return cam},get rd(){return rd},get W(){return W},get H(){return H}};
+/* Get everything ready while the loading screen is still up: shaders, pictures and shapes. Otherwise the game would stop for a
+   moment each time something new comes into view. inside: scenes that only need their shaders */
+const wait=()=>new Promise(r=>setTimeout(r,16));
+const warm=async(scene,inside,land)=>{const tmp=new T.Group(),was=[],fire=plumes('falcon',0);/* these materials are never thrown away, so the flame shader stays ready for the next rocket */for(const m of land)tmp.add(new T.Mesh(PG,m));tmp.add(fire);rd.setRenderTarget(rt);
+ for(const h of [lineScene,scene]){for(const m of [earthQ,...lineM])h.add(m);if(h===scene)scene.add(tmp);rd.compile(h,cam)}for(const s of inside)rd.compile(s,cam);
+ const t0=performance.now();while(performance.now()-t0<6e3&&rd.info.programs.some(p=>p.isReady&&!p.isReady()))await wait();
+ scene.traverse(m=>{was.push([m,m.visible,m.frustumCulled]);m.visible=true;m.frustumCulled=false});rd.shadowMap.needsUpdate=true;try{frame(scene,{x:0,y:0,z:0},0)}finally{for(const [m,v,f] of was){m.visible=v;m.frustumCulled=f}scene.remove(tmp)}};
+return{warm,landMat,setPlace,dayAt,setFlame:f=>{flame=FL[f]||null},init,size,frame,shot,skyStep,makeEnv,smoke,plumes,line,adapt,get stats(){return{fps:Math.round(fps),lv,w:rt.width,h:rt.height,air:airT.width+'x'+airT.height}},shadows(){rd.shadowMap.needsUpdate=true},SUN,LIGHT,U,get cam(){return cam},get rd(){return rd},get W(){return W},get H(){return H}};
 })();
