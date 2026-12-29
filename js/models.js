@@ -62,11 +62,11 @@ const orbiter=(s,o)=>{const {w,d,z,top,bot,wing,name}=o,L=bot-top;const nose=[..
  {s,raw:1,bells:[[-w*.6,bot+2,z+d*.62,w*.3,9],[w*.6,bot+2,z+d*.62,w*.3,9]]}]};
 
 const R={
-cultoyg:{name:'Cultoyg',text:'A shuttle-style ship with a giant orange fuel tank on each side. About 64 m tall.',m:64,burn:[[15.5,2400],[14.5,2250]],turn:8.5,ohw:104,
+cultoyg:{name:'Cultoyg',fact:'You will only find the Cultoyg here. Real rockets also carry their biggest tanks outside, like the orange one on the Space Shuttle.',text:'A shuttle-style ship with a giant orange fuel tank on each side. About 64 m tall.',m:64,burn:[[15.5,2400],[14.5,2250]],turn:8.5,ohw:104,
  e:[[[-72,558,-4,40],[72,558,-4,40],[0,566,14,24],[-18,568,-4,24],[18,568,-4,24]],[[0,566,14,24],[-18,568,-4,24],[18,568,-4,24]]],base:572,top:40,
  parts:()=>[...[-1,1].map(k=>tank(k<0?1:-1,k*72,30,86,176,506)),{s:0,raw:1,bells:[[-72,518,-4,42,42],[72,518,-4,42,42]]},{s:0,raw:1,boxes:[[0,238,-4,100,7,7],[0,262,-4,100,5,5],[0,420,-4,100,8,8]]},
   ...orbiter(1,{w:34,d:31,z:4,top:40,bot:534,wing:[[-28,286],[-40,350],[-62,404],[-112,470],[-116,500],[-28,528]],deco:(c,C)=>{R4(c,or,-C*.3,160,C*.6,8);R4(c,'#1c6a7a',-C*.3,171,C*.6,4);txt(c,'CULTOYG',0,330,29,'#16323c',V)},left:c=>txt(c,'C-1',-66,474,13,'#16323c'),right:c=>flag(c,46,464,38)})]},
-saturn:{name:'Saturn V',text:'The three-stage giant that carried astronauts to the Moon. Lots of fuel, slow to turn. About 110 m tall.',m:110.6,burn:[[13.8,1500],[15.5,1700],[13,1600]],turn:6.5,ohw:62,
+saturn:{name:'Saturn V',fact:'Saturn V took people to the Moon six times between 1969 and 1972. It is still the only rocket that has landed anyone there.',text:'The three-stage giant that carried astronauts to the Moon. Lots of fuel, slow to turn. About 110 m tall.',m:110.6,burn:[[13.8,1500],[15.5,1700],[13,1600]],turn:6.5,ohw:62,
  e:[[[-13,594,-13,20],[13,594,-13,20],[0,594,0,20],[-13,594,13,20],[13,594,13,20]],[[0,386,0,30]],[[0,252,0,14]]],base:594,top:14,
  parts:()=>[{s:2,raw:1,bells:[[0,222,0,13,26]]},{s:2,raw:1,lat:[0,28,55,1.6]},{s:2,f:'#e8e6e0',rings:[[14,.1],[17,1.6],[30,1.8],[33,2.6],[36,1.8]]},{s:2,f:'#d9dadb',rings:[[52,2.2],[56,3.4],[73,10.2]],over:(c,C)=>R4(c,'#111',-2,62,4,3.4)},
   {s:2,skin:'steel',f:'#d3d8dc',rings:[[73,10.2],[112,10.2]],over:(c,C)=>{strs(c,C,73,112,8,.4);for(let i=0;i<4;i++)R4(c,'#f2f2ef',-C/2+i*C/4+3,82,C/4-7,14)}},{s:2,f:wh,rings:[[112,10.2],[146,17.3]],over:(c,C)=>rings(c,C,128,146,17,.3)},
@@ -76,7 +76,7 @@ saturn:{name:'Saturn V',text:'The three-stage giant that carried astronauts to t
   {s:0,raw:1,bells:[[-13,560,-13,19,34],[13,560,-13,19,34],[0,560,0,19,34],[-13,560,13,19,34],[13,560,13,19,34]]},
   {s:0,f:wh,rings:[[366,26.6],[566,26.6]],deco:(c,C)=>{const q=C/8;for(let i=0;i<8;i+=2)R4(c,bk,-C/2+i*q,386,q,46,-C/2+i*q,474,q,40);txt(c,'USA',q*1.0,453,17,red,V);txt(c,'USA',-q*3,453,17,red,V);flag(c,-q*1.6,446,24)},over:(c,C)=>{rings(c,C,376,566,23.5,.25);strs(c,C,366,390,60,.3);strs(c,C,440,474,60,.2)}},
   ...[0,1,2,3].flatMap(i=>{const a=(i+.5)*Math.PI/2,x=Math.sin(a)*20,z=Math.cos(a)*20;return[{s:0,f:'#e5e2da',cx:x,cz:z,rings:[[532,3],[545,7],[575,11.5]],over:(c,C)=>strs(c,C,532,576,14,.3)},{s:0,f:'#d8d6d0',t:3,rot:a-Math.PI/2,plate:[[22,536],[44,560],[44,574],[24,574]]}]})]},
-falcon:{name:'Falcon 9',text:'Slim, quick and easy to steer, but it carries less fuel. About 70 m tall.',m:70,burn:[[16,2400],[14,2150]],turn:12,ohw:34,
+falcon:{name:'Falcon 9',fact:'Falcon 9 was the first big rocket to land its first stage and fly it again. Some of them have flown more than 30 times.',text:'Slim, quick and easy to steer, but it carries less fuel. About 70 m tall.',m:70,burn:[[16,2400],[14,2150]],turn:12,ohw:34,
  e:[[[0,580,0,27]],[[0,242,0,24]]],base:580,top:14,
  parts:()=>[{s:1,raw:1,bells:[[0,196,0,24,44]]},{s:0,raw:1,bells:[[0,566,0,8,15],...Array.from({length:8},(_,i)=>[Math.sin(i*TAU/8)*10.6,566,Math.cos(i*TAU/8)*10.6,8,15])]},
   {s:1,fair:1,f:'#f1f0ec',rings:[...ogive(14,58,22,22,14,.52),[112,22],[126,15.7]],over:(c,C)=>{R4(c,'rgba(20,22,28,.35)',C/4,14,.7,112,-C/4,14,.7,112);rings(c,C,62,112,50,.25)}},
@@ -84,7 +84,7 @@ falcon:{name:'Falcon 9',text:'Slim, quick and easy to steer, but it carries less
   {s:0,f:'#22252b',rings:[[190,15.8],[246,15.8]],over:(c,C)=>rings(c,C,196,246,24,.4)},
   {s:0,f:'#edece7',rings:[[246,15.7],[568,15.7]],deco:(c,C)=>{txt(c,'FALCON 9',0,365,17,'#23303f',V);const q=c.createLinearGradient(0,420,0,568);q.addColorStop(0,'rgba(40,36,34,0)');q.addColorStop(1,'rgba(40,36,34,.75)');c.fillStyle=q;c.fillRect(-C/2,420,C,150)},over:(c,C)=>{rings(c,C,246,560,22,.16);R4(c,'rgba(60,62,68,.6)',C*.3,250,2.4,310)}},
   ...[0,1,2,3].flatMap(i=>{const a=(i+.5)*Math.PI/2,x=Math.sin(a),z=Math.cos(a);return[{s:0,f:'#24272d',cx:x*15,cz:z*15,rings:[[448,.6],[456,3],[470,4],[545,5.6],[564,6.6],[568,4]],over:(c,C)=>rings(c,C,470,560,30,.3)},{s:0,raw:1,grid:[x*20,204,z*20,a]}]})]},
-starship:{name:'Starship',text:'Shiny steel and the tallest here, with a black heat shield on its back. About 120 m tall.',m:121,burn:[[15,2450],[15,2250]],turn:7.5,ohw:62,
+starship:{name:'Starship',fact:'Starship is the biggest rocket ever flown. The first stage flies back to the pad, and the launch tower catches it with two giant arms.',text:'Shiny steel and the tallest here, with a black heat shield on its back. About 120 m tall.',m:121,burn:[[15,2450],[15,2250]],turn:7.5,ohw:62,
  e:[[[0,585,0,40]],[[0,262,0,26]]],base:585,top:14,
  parts:()=>{const sh=(c,C,a,b)=>{R4(c,'#1a1c20',-C/2,a,C/4,b-a,C/4,a,C/4,b-a)};return[
   {s:1,raw:1,bells:[...[0,1,2].map(i=>[Math.sin(i*TAU/3)*5,244,Math.cos(i*TAU/3)*5,6.5,14]),...[0,1,2].map(i=>[Math.sin((i+.5)*TAU/3)*12,240,Math.cos((i+.5)*TAU/3)*12,11.5,20])]},
@@ -95,7 +95,7 @@ starship:{name:'Starship',text:'Shiny steel and the tallest here, with a black h
   ...pair({s:0,skin:'steel',f:'#a9aeb3',cx:-21,rings:[[400,.6],[412,3],[570,4],[574,3]]}),
   ...[0,1,2,3].map(i=>{const a=(i+.5)*Math.PI/2+(i%2?.25:-.25);return{s:0,raw:1,grid:[Math.sin(a)*28,282,Math.cos(a)*28,a,1.35]}}),
   ...pair({s:1,skin:'steel',f:'#b3b8bd',t:4,cz:-5,plate:[[-17,66],[-34,92],[-34,112],[-20,120]],deco:(c,q)=>{if(q)R4(c,'#1a1c20',-60,40,120,240)}}),...pair({s:1,skin:'steel',f:'#b3b8bd',t:5,cz:-5,plate:[[-20,194],[-42,218],[-42,254],[-20,256]],deco:(c,q)=>{if(q)R4(c,'#1a1c20',-60,40,120,240)}})]}},
-shuttle:{name:'NASA Space Shuttle',short:'Shuttle',text:'The winged orbiter with one orange tank and two white boosters. Drops the boosters early. About 56 m tall.',m:56.1,burn:[[17,1200],[14.5,2050],[13,1500]],turn:9,ohw:84,
+shuttle:{name:'NASA Space Shuttle',short:'Shuttle',fact:'The Space Shuttles flew 135 times. They launched like a rocket and landed like a plane, with no engine power at all.',text:'The winged orbiter with one orange tank and two white boosters. Drops the boosters early. About 56 m tall.',m:56.1,burn:[[17,1200],[14.5,2050],[13,1500]],turn:9,ohw:84,
  e:[[[-68,588,-38,34],[68,588,-38,34],[0,577,58,20],[-14,579,41,20],[14,579,41,20]],[[0,577,58,20],[-14,579,41,20],[14,579,41,20]],[[0,577,58,20],[-14,579,41,20],[14,579,41,20]]],base:588,top:20,tops:[20,20,176],
  parts:()=>[{...tank(0,0,45,20,150,500),s:1,cz:-38,twin:0},{s:1,raw:1,boxes:[[-12,310,10,5,7,18],[12,310,10,5,7,18],[0,488,8,40,7,14]]},{s:0,raw:1,boxes:[[0,176,-38,108,8,8],[0,470,-38,108,7,7]]},{s:0,raw:1,bells:[[-68,566,-38,30,22],[68,566,-38,30,22]]},
   ...pair({s:0,f:'#efede8',cx:-68,cz:-38,rings:[[90,.4],[96,3],[132,19],[540,19],[544,22],[570,26],[572,20]],deco:(c,C)=>{R4(c,bk,-C/2,172,C,6)},over:(c,C)=>{rings(c,C,140,540,76,.4);rings(c,C,540,570,8,.3);R4(c,'rgba(40,44,52,.4)',C*.25,140,3,400)}}),
@@ -107,7 +107,8 @@ const ids=Object.keys(R);
 const built={};
 const rawMat=()=>new T.MeshStandardMaterial({color:0x6a6e74,metalness:.9,roughness:.42,side:T.DoubleSide});
 let bellM,boxM,gridM;
-const build=id=>{if(built[id])return built[id];if(!tex)makeTex();bellM||=rawMat();boxM||=new T.MeshStandardMaterial({color:0x777a7e,metalness:.7,roughness:.5});
+/* q below 1 makes a quick, rough copy for a small picture; it is not kept */
+const build=(id,q=1)=>{if(q===1&&built[id])return built[id];if(!tex)makeTex();bellM||=rawMat();boxM||=new T.MeshStandardMaterial({color:0x777a7e,metalness:.7,roughness:.5});
  if(!gridM){const c=mk(64,64),x=c.getContext('2d');x.strokeStyle='#8b8f94';x.lineWidth=7;for(let i=-64;i<128;i+=21){x.beginPath();x.moveTo(i,0);x.lineTo(i+64,64);x.moveTo(i+64,0);x.lineTo(i,64);x.stroke()}x.strokeRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;gridM=new T.MeshStandardMaterial({map:t,alphaTest:.4,metalness:.7,roughness:.5,side:T.DoubleSide})}
  const r=R[id],g=new T.Group(),ns=r.burn.length,st=Array.from({length:ns},()=>new T.Group()),parts=[];st.forEach(s=>g.add(s));
  for(const p of r.parts()){let m;
@@ -117,12 +118,14 @@ const build=id=>{if(built[id])return built[id];if(!tex)makeTex();bellM||=rawMat(
    m.castShadow=true;st[p.s].add(m);continue}
   let ge,W,H,k;if(p.rings){ge=loftGeo(p);const mr=Math.max(...p.rings.map(q=>(q[1]+(q[2]??q[1]))/2));p.C=TAU*mr;p.y0=p.rings[0][0];p.y1=p.rings.at(-1)[0];k=Math.min(clamp(820/p.C,2.4,6),2040/(p.y1-p.y0));W=p.C*k;H=(p.y1-p.y0)*k}
   else{const xs=p.plate.map(q=>q[0]),ys=p.plate.map(q=>q[1]);p.bb=[Math.min(...xs)-1,Math.max(...xs)+1,Math.min(...ys)-1,Math.max(...ys)+1];ge=plateGeo(p);k=4;W=(p.bb[1]-p.bb[0])*2*k;H=(p.bb[3]-p.bb[2])*k}
-  p.k=k;p.cn=mk(Math.max(16,W|0),Math.max(16,H|0));p.map=new T.CanvasTexture(p.cn);p.map.colorSpace=T.SRGBColorSpace;p.map.anisotropy=8;p.map.wrapS=T.RepeatWrapping;
+  k*=q;W*=q;H*=q;p.k=k;p.cn=mk(Math.max(16,W|0),Math.max(16,H|0));p.map=new T.CanvasTexture(p.cn);p.map.colorSpace=T.SRGBColorSpace;p.map.anisotropy=8;p.map.wrapS=T.RepeatWrapping;
   const sk=p.skin,b=(sk==='foam'?tex.foam:sk==='steel'?tex.steel:tex.smooth).clone();b.repeat.set(Math.max(1,Math.round(W/k/(sk==='foam'?26:90))),(p.rings?p.y1-p.y0:60)/(sk==='foam'?26:90));b.needsUpdate=true;
   p.mat=new T.MeshStandardMaterial({map:p.map,bumpMap:b,bumpScale:sk==='foam'?.8:sk==='steel'?.9:.35,roughness:.5,metalness:0,side:p.rings?T.FrontSide:T.FrontSide});
   m=new T.Mesh(ge,p.mat);m.castShadow=m.receiveShadow=true;p.i=parts.length;p.mesh=m;m.userData.part=p.i;parts.push(p);st[p.s].add(m)}
  parts.forEach((p,i)=>p.mir=p.twin?i+p.twin:p.plate||p.cx?-1:i);
- const M=built[id]={id,r,g,st,parts,ops:[],redo:[],base:null,scale:r.m/(r.base-r.top)};load(M);parts.forEach(p=>compose(M,p));return M};
+ const M={id,r,g,st,parts,ops:[],redo:[],base:null,scale:r.m/(r.base-r.top)};if(q===1)built[id]=M;load(M);parts.forEach(p=>compose(M,p));return M};
+/* give the memory of a rocket back */
+const free=M=>{if(!M)return;for(const p of M.parts){p.map.dispose();p.mat.bumpMap?.dispose();p.mat.dispose();p.cn.width=p.cn.height=1;if(p.st)p.st.width=1}M.g.traverse(m=>m.geometry?.dispose());if(built[M.id]===M)delete built[M.id]};
 
 /* paint */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rocketry.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rocketry.'+k,JSON.stringify(v))}catch{}}};
@@ -146,9 +149,9 @@ const convert=(M,old)=>{const rc=new T.Raycaster(),dir=new T.Vector3(0,0,-1),ms=
  return old.map(o=>{if('f' in o)return o;const s=[];for(let i=0;i<o.p.length;i+=2){rc.set(new T.Vector3(o.p[i]*hw,600-o.p[i+1],400),dir);const h=rc.intersectObjects(ms,false)[0];if(h)s.push(h.object.userData.part,+h.uv.x.toFixed(4),+h.uv.y.toFixed(4))}return{c:o.c,w:Math.max(2,+(o.w*hw).toFixed(1)),...(o.e?{e:1}:{}),...(o.m?{m:1}:{}),s}}).filter(o=>'f' in o||o.s.length)};
 const load=M=>{let o=store.get('paint3.'+M.id,null);if(!Array.isArray(o)){const old=store.get('paint.'+M.id,null);o=[];if(Array.isArray(old)&&old.length)try{o=convert(M,old)}catch{}}M.ops=o;if(o.length){let i=o.length-1;while(i>0&&!('f' in o[i]))i--;for(i=Math.max(0,i);i<o.length;i++)applyOp(M,o[i])}};
 /* a copy for another scene: shares geometry, textures and paint; origin at the engine exits, metres */
-const instance=(id,from=0,only=false)=>{const M=build(id),o=new T.Group(),i=new T.Group();M.st.forEach((s,k)=>{if(only?k===from:k>=from)i.add(s.clone())});i.position.y=-(600-M.r.base)*M.scale;i.scale.setScalar(M.scale);o.add(i);o.userData={id,M};return o};
+const instance=(id,from=0,only=false,q=1)=>{const M=build(id,q),o=new T.Group(),i=new T.Group();M.st.forEach((s,k)=>{if(only?k===from:k>=from)i.add(s.clone())});i.position.y=-(600-M.r.base)*M.scale;i.scale.setScalar(M.scale);o.add(i);o.userData={id,M};return o};
 const refresh=()=>{for(const id in built)built[id].parts.forEach(p=>compose(built[id],p))};
 /* the engine you have fitted changes the colour of every nozzle */
 const setBell=c=>{bellM||=rawMat();bellM.color.set(c||0x6a6e74);if(c)bellM.color.lerp(new T.Color(0x6a6e74),.45)};
-return{setBell,loftGeo,plateGeo,bellGeo,R,ids,build,built,compose,applyOp,replay,save,instance,refresh,store,merge,mk,noiseTex,layers,sr,get tex(){if(!tex)makeTex();return tex}};
+return{free,H:{R4,txt,rings,strs,ogive,pair,poly,V,flag,mk},setBell,loftGeo,plateGeo,bellGeo,R,ids,build,built,compose,applyOp,replay,save,instance,refresh,store,merge,mk,noiseTex,layers,sr,get tex(){if(!tex)makeTex();return tex}};
 })();

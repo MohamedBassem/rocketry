@@ -47,6 +47,11 @@ const PLACES=[
 ['sydney','Sydney',-33.87,151.21,'The roof of the Sydney Opera House has more than a million tiles.'],
 ['southpole','South Pole',-90,0,'At the South Pole the Sun rises once a year and sets once a year.'],
 ['northpole','North Pole',90,0,'There is no land at the North Pole, only sea ice floating on a deep ocean.']].map(([id,name,la,lo,fact])=>({id,name,la,lo,fact,at:(/Pole|Canyon/.test(name)?'the ':'')+name,c:/miami|houston|newyork|rio|london|paris|rome|nairobi|capetown|beijing|tokyo|sydney/.test(id)}));
+/* places near the launch site, in site metres: x east, z south. d: how close you have to come */
+for(const [id,name,x,z,d,fact] of [
+['fujy','Mount Fujy',-1700,-8900,3900,'The real Mount Fuji is in Japan. It is a volcano 3,776 m high, and it last erupted in 1707.'],
+['city','The city',-3300,1900,900,'The first skyscraper went up in Chicago in 1885. It had only 10 floors.'],
+['town','The town',-2500,-2300,650,'Cars go slowly round a roundabout, so there are far fewer bad crashes than at a normal crossing.']])PLACES.push({id,name,x,z,d,near:1,la:28.55-z/11170,lo:-80.75+x/9812,fact,at:name.replace(/^The/,'the')});
 /* where rockets can take off. Each one has the sea to the east, like the launch site you see */
 const SITES=[
 ['florida','Florida',28.55,-80.75,'Cape Canaveral, USA','Rockets fly east over the Atlantic from here, so nothing falls on a town.'],
@@ -54,4 +59,4 @@ const SITES=[
 ['guiana','French Guiana',5.24,-52.77,'Near the equator','Earth spins fastest at the equator. Launching here gives a rocket about 460 metres per second for free.'],
 ['japan','Japan',30.4,130.97,'Tanegashima island','Japan launches its big rockets from Tanegashima, an island in the south with long sandy beaches.'],
 ['newzealand','New Zealand',-39.26,177.86,'Mahia peninsula','Small Electron rockets launch from here. Most of each engine is made on a 3D printer.']].map(([id,name,la,lo,sub,fact])=>({id,name,la,lo,sub,fact}));
-const FACT_ALL=()=>[...Object.values(FACTS).flat(),...PRO.ENGINES.map(e=>['e_'+e.id,e.fact]),...PRO.FUELS.map(e=>['u_'+e.id,e.fact]),...PRO.TANKS.map(e=>['t_'+e.id,e.fact]),...SITES.map(e=>['w_'+e.id,e.fact]),...SATS.LIST.map(s=>['s_'+s.id,s.fact]),...PLACES.map(p=>['g_'+p.id,p.fact]),...MISSIONS.map(q=>['m_'+q.id,q.why])];
+const FACT_ALL=()=>[...Object.values(FACTS).flat(),...PRO.ENGINES.map(e=>['e_'+e.id,e.fact]),...PRO.FUELS.map(e=>['u_'+e.id,e.fact]),...PRO.TANKS.map(e=>['t_'+e.id,e.fact]),...MODELS.ids.map(i=>['k_'+i,MODELS.R[i].fact]),...FLEET.LIST.map(p=>['l_'+p.id,p.fact]),...FLEET.AIR.map(a=>['n_'+a.id,a.fact]),...SITES.map(e=>['w_'+e.id,e.fact]),...SATS.LIST.map(s=>['s_'+s.id,s.fact]),...PLACES.map(p=>['g_'+p.id,p.fact]),...MISSIONS.map(q=>['m_'+q.id,q.why]),...FOOT.facts.filter(f=>!/^v/.test(f[0]))];

@@ -21,10 +21,10 @@ const TANKS=[
 {id:'large',name:'Large',cost:500,dv:1.05,push:.985,size:1.04,col:'#4fb0d8',text:'A taller tank. The whole rocket grows a little.',fact:'Some rocket tanks are thinner than a coin. The old Atlas rocket had to be pumped up like a balloon, or it would crumple.'},
 {id:'huge',name:'Huge',cost:1300,dv:1.1,push:.97,size:1.08,col:'#e08a3c',text:'Two tanks side by side, for a much longer burn.',fact:'The first two Space Shuttle tanks were painted white. Leaving the paint off saved about 270 kg, so the rest stayed orange.'},
 {id:'giant',name:'Giant',cost:2700,dv:1.16,push:.955,size:1.12,col:'#c94f6d',text:'Three tanks. The furthest any rocket here can go.',fact:'More fuel makes a rocket heavier, so it needs even more fuel to lift that fuel. It is the hardest puzzle in rocket building.'}];
-const KEY={eng:'e',fuel:'f',tank:'t'},LISTS={eng:ENGINES,fuel:FUELS,tank:TANKS};
-const NAMES={cultoyg:'the Cultoyg',saturn:'Saturn V',falcon:'Falcon 9',starship:'Starship',shuttle:'the Space Shuttle'};
+const KEY={eng:'e',fuel:'f',tank:'t',plane:'pl',satl:'sat',shov:'sh'},LISTS={eng:ENGINES,fuel:FUELS,tank:TANKS};
+const NAMES={cultoyg:'the Cultoyg',saturn:'Saturn V',falcon:'Falcon 9',starship:'Starship',shuttle:'the Space Shuttle'};if(typeof MODELS!=='undefined')for(const i of MODELS.ids)NAMES[i]||=(/^(SLS|Falcon Heavy|New Glenn|Ariane|Electron|LVM3|Long March)/.test(MODELS.R[i].name)?'':'the ')+MODELS.R[i].name;
 
-const S=Object.assign({v:1,eng:['nettle'],fuel:['kerosene'],tank:['regular'],e:'nettle',f:'kerosene',t:'regular',names:{},site:'florida',from:{},money:0,earned:0,claimed:{},st:{},sats:{},places:{},mis:{},facts:{},acc:null,sat:'satgus'},get('pro',{}));
+const S=Object.assign({v:1,eng:['nettle'],fuel:['kerosene'],tank:['regular'],e:'nettle',f:'kerosene',t:'regular',names:{},site:'florida',from:{},money:0,earned:0,claimed:{},st:{},sats:{},places:{},mis:{},facts:{},acc:null,sat:'satgus',satl:[],shov:[],sh:'',plane:['cartera'],pl:'cartera',air:'rocketry',port:'florida',flown:{},isles:{},tre:{}},get('pro',{}));
 if(!S.eng.includes('nettle'))S.eng.unshift('nettle');if(!S.fuel.includes('kerosene'))S.fuel.unshift('kerosene');if(!S.tank.includes('regular'))S.tank.unshift('regular');if(!S.tank.includes(S.t))S.t='regular';if(!S.eng.includes(S.e))S.e='nettle';if(!S.fuel.includes(S.f))S.f='kerosene';
 let rec={};const n=k=>S.st[k]||0,orbits=()=>Object.values(rec).reduce((a,b)=>a+b.n,0),cnt=o=>Object.keys(o).length,cards=()=>S.eng.length+S.fuel.length+S.tank.length-3;
 const m=(id,group,name,text,goal,pay,val)=>({id,group,name,text,goal,pay,val});
@@ -40,12 +40,14 @@ m('launch25','Rockets','Veteran','Launch 25 times',25,600,()=>Math.max(n('launch
 m('orbit25','Rockets','Orbit legend','Reach orbit 25 times',25,2000,orbits),
 m('clean10','Rockets','Smooth operator','Make 10 clean separations',10,400,()=>n('clean')),
 m('line90','Rockets','Walking the line','Stay on the green line 90% of the way to orbit',90,500,()=>Math.max(0,...Object.values(rec).map(r=>r.best))),
-...Object.keys(NAMES).map(i=>m('o_'+i,'Rockets','Orbit in '+NAMES[i],'Reach orbit flying '+NAMES[i],1,300,()=>rec[i]?.n?1:0)),
+...Object.keys(NAMES).map(i=>m('o_'+i,'Rockets','Orbit in '+NAMES[i],'Reach orbit flying '+NAMES[i],1,i==='n1'?600:300,()=>rec[i]?.n?1:0)),
 m('sat1','Satellites','Special delivery','Put a satellite in orbit',1,400,()=>cnt(S.sats)),
 m('satgus','Satellites','Say cheese','Put SatGus in orbit',1,300,()=>S.sats.satgus?1:0),
 m('sat3','Satellites','Delivery service','Put 3 different satellites in orbit',3,600,()=>cnt(S.sats)),
 m('sat5','Satellites','Sky builder','Put 5 different satellites in orbit',5,1000,()=>cnt(S.sats)),
-m('sat11','Satellites','The full set','Put all 11 satellites in orbit',11,2500,()=>cnt(S.sats)),
+m('sat11','Satellites','The full set','Put 11 different satellites in orbit',11,2500,()=>cnt(S.sats)),
+m('sat21','Satellites','Sky full of friends','Put all 21 satellites in orbit',21,5000,()=>cnt(S.sats)),
+m('satbuy','Satellites','Satellite shopper','Buy a satellite with Launch Bucks',1,150,()=>S.satl.length),
 m('fly1','Aeroplane','Wheels up','Take off in the aeroplane',1,100,()=>n('takeoff')),
 m('land1','Aeroplane','Happy landing','Land the aeroplane gently',1,250,()=>n('land')),
 m('runway','Aeroplane','Right on the runway','Land back on the runway at the launch site',1,350,()=>n('runway')),
@@ -55,6 +57,21 @@ m('place1','Aeroplane','First stamp','Fly to a place on the map',1,250,()=>cnt(S
 m('place5','Aeroplane','World traveller','Fly to 5 different places',5,700,()=>cnt(S.places)),
 m('place8','Aeroplane','Seasoned pilot','Fly to 8 different places',8,900,()=>cnt(S.places)),
 m('place12','Aeroplane','Round the world','Fly to 12 different places',12,1500,()=>cnt(S.places)),
+m('plane2','Aeroplane','My own fleet','Buy a new plane',1,200,()=>S.plane.length-1),
+m('plane13','Aeroplane','Whole hangar','Own all 13 planes',13,4000,()=>S.plane.length),
+m('air6','Aeroplane','Airline boss','Fly for 6 different airlines',6,600,()=>cnt(S.flown)),
+m('onewing','Aeroplane','One wing home','Land after a wing broke off',1,600,()=>n('onewing')),
+m('fujy','Aeroplane','Top of the mountain','Fly to Mount Fujy',1,200,()=>S.places.fujy?1:0),
+m('rland','Exploring','Standing tall','Land a rocket on its legs in free roam',1,250,()=>n('rland')),
+m('isle1','Exploring','Island explorer','Land on an island and climb out of the rocket',1,300,()=>cnt(S.isles)),
+m('isle5','Exploring','Island hopper','Explore all 5 islands',5,1200,()=>cnt(S.isles)),
+m('shov1','Exploring','Ready to dig','Buy a shovel in the shop',1,150,()=>S.shov.length),
+m('shov4','Exploring','Shovel collector','Own all 4 shovels',4,1000,()=>S.shov.length),
+m('tre1','Exploring','X marks the spot','Dig up hidden treasure',1,200,()=>n('treasure')),
+m('tre5','Exploring','Pirate legend','Find the treasure on all 5 islands',5,2000,()=>cnt(S.tre)),
+m('tre15','Exploring','Treasure hunter','Dig up treasure 15 times',15,900,()=>n('treasure')),
+m('wave','Exploring','Faster than the sea','Get away from a huge wave on foot',1,250,()=>n('wave')),
+m('replay','Rockets','Film star','Watch the replay of a crash',1,100,()=>n('replay')),
 m('from1','Launch sites','Somewhere new','Launch a rocket from outside Florida',1,200,()=>cnt(S.from)-(S.from.florida?1:0)),
 m('from5','Launch sites','World launcher','Launch from all 5 launch sites',5,800,()=>cnt(S.from)),
 m('name1','Garage','Name it','Give an engine your own name',1,100,()=>cnt(S.names)),
@@ -71,12 +88,12 @@ const done=q=>q.val()>=q.goal,ready=()=>MILES.filter(q=>!S.claimed[q.id]&&done(q
 /* save, then report milestones that have just been finished */
 const check=()=>{save();const now=ready().map(q=>q.id),fresh=told?now.filter(i=>!told.has(i)):[];told=new Set([...(told||[]),...now]);const F=MILES.filter(q=>fresh.includes(q.id));ls.forEach(f=>f(F))};
 const api={S,ENGINES,FUELS,TANKS,KEY,MILES,save,check,done,ready,get,put,on:f=>ls.push(f),
- init(r){rec=r;check()},
+ init(r){rec=r;check()},gain(v){S.money+=v;S.earned+=v;check()},
  bump(k,by=1){S.st[k]=(S.st[k]||0)+by;check()},max(k,v){if(v>(S.st[k]||0)){S.st[k]=v;check()}},mark(set,id){S[set][id]=(S[set][id]||0)+1;check()},
  claim(id){const q=MILES.find(x=>x.id===id);if(!q||S.claimed[id]||!done(q))return 0;S.claimed[id]=1;S.money+=q.pay;S.earned+=q.pay;check();return q.pay},
  /* an orbit mission pays once */
  mission(id,pay){if(S.mis[id])return 0;S.mis[id]=1;S.money+=pay;S.earned+=pay;check();return pay},
- list:k=>LISTS[k],has:(k,id)=>S[k].includes(id),
+ list:k=>LISTS[k],/* the planes, satellites and shovels are listed in their own files */add(k,l){LISTS[k]=l},has:(k,id)=>S[k].includes(id)||LISTS[k].some(x=>x.id===id&&!x.cost),
  /* Hydyne only opens when every other card is yours */
  left(){return[...ENGINES.filter(e=>!S.eng.includes(e.id)),...FUELS.filter(f=>!f.last&&!S.fuel.includes(f.id)),...TANKS.filter(t=>!S.tank.includes(t.id))].length},
  can(k,id){const p=api.list(k).find(x=>x.id===id);return p&&!api.has(k,id)&&S.money>=p.cost&&!(p.last&&api.left())},

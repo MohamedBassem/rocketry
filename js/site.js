@@ -77,7 +77,7 @@ const make=()=>{const s=new T.Group(),m=M();
  {const leafy=canvasTex(512,512,(x,w)=>{for(let i=0;i<5200;i++){const a=sr()*TAU,r=Math.pow(sr(),.62)*225,px=256+Math.cos(a)*r,py=256+Math.sin(a)*r*.92,k=.35+.65*(1-py/512)*(.55+sr()*.75);x.save();x.translate(px,py);x.rotate(sr()*TAU);x.fillStyle=`rgb(${(150+sr()*70)*k|0},${(185+sr()*60)*k|0},${(96+sr()*40)*k|0})`;x.beginPath();x.ellipse(0,0,3+sr()*4.500,1.300+sr()*1.800,0,0,TAU);x.fill();x.restore()}});
   const cards=(n,s,sq)=>{const P=[],N=[],U=[],I=[];for(let i=0;i<n;i++){const a=sr()*TAU,e=Math.acos(1-2*(i+.5)/n),c=new T.Vector3(Math.sin(e)*Math.cos(a)*.55,Math.cos(e)*.5*sq,Math.sin(e)*Math.sin(a)*.55),q=new T.Quaternion().setFromEuler(new T.Euler((sr()-.5)*1.300,sr()*TAU,(sr()-.5)*.9)),b=P.length/3;for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const v=new T.Vector3(x*s,y*s*.86,0).applyQuaternion(q).add(c),m=v.clone().add(new T.Vector3(0,.35,0)).normalize();P.push(v.x,v.y,v.z);N.push(m.x,m.y,m.z);U.push((x+1)/2,(y+1)/2)}I.push(b,b+1,b+2,b,b+2,b+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);return g};
   const leafM=(map,o={})=>{const q=std(0xffffff,1,0,{map,alphaTest:.42,side:T.DoubleSide,envMapIntensity:.25,...o});q.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - 1\.0/,'1.0'))};return q};
-  const cams=[[70,236,42],[-46,166,24],[-60,166,22],[88,300,42]],clear=(x,z,r)=>(Math.abs(x+16)<27+r&&z>135&&z<206+r)||(Math.abs(z-420)<34+r&&x>-960&&x<760)||(Math.abs(x+92)<22+r&&z>90&&z<420)||Math.abs(z-135)<11+r||(Math.abs(x)<96+r&&Math.abs(z)<92+r)||(Math.abs(x)<9+r&&z>0&&z<140)||x>890||(x<-250&&x>-660&&z<-290&&z>-570)||(x<0&&x>-470&&Math.abs(z-x*.95)<40+r)||s.userData.pads.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<66+r)||Math.hypot(x+168,z+100)<44||Math.hypot(x-120,z+40)<16;
+  const cams=[[70,236,42],[-46,166,24],[-60,166,22],[88,300,42]],clear=(x,z,r)=>(Math.abs(x+16)<27+r&&z>135&&z<206+r)||(Math.abs(z-420)<34+r&&x>-960&&x<760)||(Math.abs(x+92)<22+r&&z>90&&z<420)||Math.abs(z-135)<11+r||(Math.abs(x)<96+r&&Math.abs(z)<92+r)||(Math.abs(x)<9+r&&z>0&&z<140)||x>890||(x<-250&&x>-660&&z<-290&&z>-570)||(x<0&&x>-470&&Math.abs(z-x*.95)<40+r)||s.userData.pads.some(p=>Math.hypot(p.position.x-x,p.position.z-z)<66+r)||(x<-690&&LAND.roadD(x,z)<9+r)||Math.hypot(x+168,z+100)<44||Math.hypot(x-120,z+40)<16;
   const put=(g,mt,n,rf,hf,cf,cl,lift,sh)=>{const im=new T.InstancedMesh(g,mt,n),q=new T.Matrix4,c=new T.Color;let k=0,t=0;while(k<n&&t++<n*30){const [x,z]=rf(),h=hf();if(cl(x,z,h))continue;q.makeRotationY(sr()*TAU).scale(new T.Vector3(h*(.9+sr()*.5),h*(.85+sr()*.3),h*(.9+sr()*.5))).setPosition(x,sag(x,z)+h*lift,z);im.setMatrixAt(k,q);cf(c);im.setColorAt(k,c);k++}im.count=k;im.castShadow=sh;im.receiveShadow=true;s.add(im)};
   const ringP=(a,b,p)=>()=>{const t=sr()*TAU,r=a+Math.pow(sr(),p)*(b-a);return[Math.cos(t)*r,Math.sin(t)*r]},green=c=>{const k=.55+sr()*.6;c.setRGB(.42*k*(.85+sr()*.5),.5*k,.3*k)};
   const tG=cards(20,.52,1),tM=leafM(leafy);s.userData.tree={geo:tG,mat:tM};put(tG,tM,2300,ringP(110,1150,1.250),()=>1.100+Math.pow(sr(),2.600)*4.200,green,(x,z,r)=>clear(x,z,r)||cams.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]),.42,true);
@@ -95,8 +95,8 @@ const make=()=>{const s=new T.Group(),m=M();
  /* height of the pad's concrete above the ground, for things that land on it */
  s.userData.arms=ar.userData.a;s.userData.tower=tw;
  /* t in seconds, k = 0 arms closed … 1 swung away */
- s.userData.tick=(t,k)=>{const x=((t*13+720)%1440)-720;tr.position.set(x,.06+sag(x,135),132.4);for(const w of tr.userData.w)w.rotation.z=-x/.55;for(const a of ar.userData.a)a.rotation.y=k*1.35};
- s.userData.fill=(cur)=>{const o=MODELS.ids.filter(i=>i!==cur);s.userData.pads.forEach((p,i)=>{if(p.userData.r?.userData.id===o[i])return;if(p.userData.r)p.remove(p.userData.r);const r=MODELS.instance(o[i]);r.position.y=9.5;r.rotation.y=.5;p.add(r);p.userData.r=r})};
+ s.userData.tick=(t,k)=>{LAND.traffic(t,tr);for(const a of ar.userData.a)a.rotation.y=k*1.35};
+ s.userData.fill=(cur)=>{const o=MODELS.ids.slice(0,5).filter(i=>i!==cur);s.userData.pads.forEach((p,i)=>{if(p.userData.r?.userData.id===o[i])return;if(p.userData.r)p.remove(p.userData.r);const r=MODELS.instance(o[i]);r.position.y=9.5;r.rotation.y=.5;p.add(r);p.userData.r=r})};
  return s};
 
 /* garage hangar; the rocket is shown 60 units ≈ 60 m tall whatever its real size */
@@ -116,5 +116,7 @@ const hangar=()=>{const s=new T.Scene(),m=M(),g=new T.Group();s.add(g);
  const k=new T.DirectionalLight(0xfff3e2,2.9);k.position.set(38,78,64);k.castShadow=true;k.shadow.mapSize.set(2048,2048);Object.assign(k.shadow.camera,{left:-46,right:46,top:62,bottom:-46,near:10,far:200});k.shadow.bias=-.0006;k.shadow.normalBias=.06;s.add(k);const b=new T.DirectionalLight(0xa9c8ff,1.7);b.position.set(-60,40,-50);s.add(b);s.add(new T.HemisphereLight(0xdfe9f2,0x5a544a,.35));
  s.userData.hold=hold;return s};
 const floorAt=(x,z)=>{if(Math.abs(x)<9&&Math.abs(z)<9)return DECK+1.400;const r=Math.max(Math.abs(x),Math.abs(z)/.92);return r<36.800?DECK:r<50.900?(DECK-1)*(50.900-r)/14.100:0};
-return{make,hangar,DECK,sag,floorAt};
+/* the same for any direction from Earth's centre, hills and islands included */
+const ground=n=>{const x=n.x*PH.RE,z=n.z*PH.RE;return n.y>0&&x*x+z*z<3e4?floorAt(x,z):LAND.h(n)};
+return{ground,make,hangar,DECK,sag,floorAt,mats:M,std,canvasTex,box:B,beam,truss};
 })();

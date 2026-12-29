@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rocketry</title>
-<meta name="claude:search" content="Rocketry is a realistic 3D rocket and aeroplane game in the style of Kerbal Space Program. Launch the Cultoyg, Saturn V, Falcon 9, Starship or Space Shuttle, follow the green line, separate stages and reach orbit. Put SatGus, Hubble, James Webb and other satellites in space on Falcon 9 and watch the fairing split. Fly an aeroplane around Earth to real places. Finish milestones to earn Launch Bucks, unlock engine, fuel and tank cards such as Nettle and Hydyne, launch from Florida, England or Japan, paint your rockets, make an account and collect true space facts.">
+<meta name="claude:search" content="Rocketry is a realistic 3D rocket and aeroplane game in the style of Kerbal Space Program. Launch 20 rockets such as the Cultoyg, Saturn V, Falcon 9, Starship, Space Shuttle, SLS and Soyuz, follow the green line, separate stages and reach orbit. Put SatGus, Hubble, James Webb and 18 more satellites in space. Pick a plane, an airline and an airport at Heathrow, then fly a 747 or Concorde over hills, Mount Fujy, a city and a town. Watch crashes again in slow motion. Roam freely with endless fuel, land on islands, walk around, dig up treasure and run from huge waves. Finish milestones to earn Launch Bucks for engines, fuels, planes, satellites and shovels, paint your rockets and collect true space facts.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Barlow+Condensed:wght@700&family=Saira+Stencil+One&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="img/icon-192.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icon-192.png?v=5">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=5">
 <meta name="theme-color" content="#05080b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@
 
 <div class="screen tabbed" id="home" hidden>
  <h1>Rocketry</h1>
- <div class="menu"><button class="go" id="bLaunch">Launch rocket</button><button id="bPlane">Fly aeroplane</button><button id="bSite"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Launch from <b>Florida</b></span></button><button id="bMis">Orbit missions</button></div>
+ <div class="menu"><button class="go" id="bLaunch">Launch rocket</button><button id="bPlane">Fly aeroplane</button><button id="bSite"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Launch from <b>Florida</b></span></button><button id="bMis">Orbit missions</button><button id="bRoam">Free roam</button></div>
  <p id="homeNote"></p>
 </div>
 
@@ -32,7 +32,7 @@
   <div class="seg" id="seg"><button data-g="rocket" aria-pressed="true">Rocket</button><button data-g="eng">Engine</button><button data-g="fuel">Fuel</button><button data-g="tank">Tank</button></div>
   <div id="segR">
   <h2 id="gName"></h2><p id="gText"></p><div class="bars" id="gBars"></div>
-  <p class="unl">All five rockets are unlocked.</p><div class="thumbs" id="thumbs"></div>
+  <p class="did" id="gFact"></p><p class="unl">All 20 rockets are unlocked.</p><div class="thumbs" id="thumbs"></div>
   <div class="row"><button id="bDesign"><svg viewBox="0 0 24 24"><path d="M14 5l5 5L9 20l-5 .5L4.500 15zM12 7l5 5"/></svg>Design</button><button class="go" id="bFly">Launch</button></div>
   </div>
   <div id="segP" hidden>
@@ -42,7 +42,7 @@
  </div>
  <div class="panel" id="satp" hidden>
   <div><h2 id="sName"></h2><p id="sBy"></p></div><p id="sText" class="ink"></p><dl class="keys" id="sJob"></dl><p class="did" id="sFact"></p>
-  <button class="go" id="sFly">Launch it on Falcon 9</button><div class="thumbs sat" id="satl"></div>
+  <button class="go" id="sFly">Launch it on Falcon 9</button><p id="sMoney"></p><div class="thumbs sat" id="satl"></div>
  </div>
  <div class="panel" id="paint" hidden>
   <h2>Design your rocket</h2>
@@ -57,11 +57,14 @@
 </div>
 
 <div class="screen page tabbed" id="miles" hidden><div class="panel"><h2>Milestones</h2><p id="mTop" class="ink"></p><div id="mList"></div></div></div>
+<div class="screen page tabbed" id="shop" hidden><div class="panel"><h2>Shop</h2><p id="shM" class="ink"></p><p>Treasure is buried on the islands. Land there in free roam and dig it up. Better shovels dig deeper.</p><div id="shL"></div><div class="row" id="shMore"><button data-go="garage">Rocket parts</button><button data-go="hall">Planes</button><button data-go="sats">Satellites</button></div><button id="shX" hidden>Back to the island</button></div></div>
 <div class="screen page tabbed" id="money" hidden><div class="panel center"><div id="coinBig"></div><div class="num" id="cash">0</div><h2>Launch Bucks</h2><p id="cashAll"></p><p id="cashNext" class="ink"></p><div class="row"><button class="go" id="cMiles">Earn more</button><button id="cCards">See the cards</button></div></div></div>
 <div class="screen page tabbed" id="acct" hidden><div class="panel center"><h2 id="aH"></h2>
  <form id="aForm" autocomplete="off"><div class="face" id="aFace"></div><div class="ems" id="aEm" role="group" aria-label="Pick your picture"></div><label for="aName">Name your account</label><input id="aName" type="text" spellcheck="false" autocapitalize="words" enterkeyhint="done"><button class="go" type="submit">Save</button></form>
  <div id="aView" hidden><div class="face" id="vFace"></div><div class="num" id="vName"></div><div class="stats" id="vStats"></div><button id="aEdit">Change name or picture</button></div>
  <button id="bFacts"></button><p>Your progress, money and designs are saved on this device.</p></div></div>
+
+<div class="screen" id="hall" hidden></div>
 
 <div class="screen" id="hud" hidden>
  <button id="fact" hidden><b id="fN"></b><span id="fTx"></span></button>
@@ -76,16 +79,17 @@
  <div id="dial"><div class="ud"><button id="tU" aria-label="Nose up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="tD" aria-label="Tip the nose forward"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><canvas id="dc" width="380" height="380" role="img" aria-label="Navball. Drag it to steer"></canvas><div class="lr"><button id="tL" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="tR" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  <div id="sas"><button data-m="hold" aria-label="Steady (T)" title="Steady (T)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button><button data-m="fwd" aria-label="Point forward (F)" title="Point forward (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="5"/><path d="M12 8V2M17 13h5M7 13H2"/></svg></button><button data-m="back" aria-label="Point backward (B)" title="Point backward (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 8l8 8M16 8l-8 8"/></svg></button></div>
  <div id="warp"><button id="wD" aria-label="Slower time"><svg viewBox="0 0 24 24"><path d="M19 6l-7 6 7 6zM12 6l-7 6 7 6z"/></svg></button><span id="wV">1x</span><button id="wU" aria-label="Faster time"><svg viewBox="0 0 24 24"><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z"/></svg></button></div>
- <div id="right"><div id="thr" class="hit" role="slider" tabindex="0" aria-label="Engine power" aria-valuemin="0" aria-valuemax="100"><b></b><span></span></div><button id="sep" disabled>Separate</button></div>
+ <div id="right"><div id="thr" class="hit" role="slider" tabindex="0" aria-label="Engine power" aria-valuemin="0" aria-valuemax="100"><b></b><span></span></div><button id="sep" disabled>Separate</button><button id="aux" hidden></button></div>
  <div id="win" class="hit" hidden><h2 id="wH">You're in orbit!</h2><p id="wT"></p><div class="row"><button class="go" id="wKeep">Keep flying</button><button id="wAgain">Launch again</button><button id="wGar">Garage</button></div></div>
  <div id="quiz" class="hit" role="dialog" aria-labelledby="qH" hidden><h2 id="qH"></h2><p id="qS"></p><p id="qQ"></p><p id="qP"></p><div id="qB"></div></div>
 </div>
 
-<div id="dmg" hidden aria-live="polite"><span>Destroyed</span><i><b id="dmB"></b></i><strong class="num" id="dmV">0%</strong><small id="dmT"></small></div>
+<div id="dmg" hidden><span>Destroyed</span><i><b id="dmB"></b></i><strong class="num" id="dmV">0%</strong><small id="dmT">Good as new</small></div>
 <div class="dlg" id="sites" hidden><div role="dialog" aria-labelledby="siT"><h2 id="siT">Launch from where?</h2><div class="plist" id="siL"></div><button id="siX">Close</button></div></div>
 <div class="dlg" id="mis" hidden><div role="dialog" aria-labelledby="miT"><h2 id="miT">Orbit missions</h2><p id="miN"></p><div class="plist" id="miL"></div><button id="miX">Close</button></div></div>
 <div class="dlg" id="namer" hidden><form id="nForm" role="dialog" aria-labelledby="nT" autocomplete="off"><h2 id="nT">Name your engine</h2><input id="nN" type="text" spellcheck="false" aria-labelledby="nT" autocapitalize="words" enterkeyhint="done"><div class="row"><button class="go" type="submit">Save</button><button type="button" id="nOld"></button><button type="button" id="nX">Close</button></div></form></div>
-<div class="dlg" id="over" hidden><div role="dialog" aria-labelledby="oT"><h2 id="oT"></h2><p id="oL"></p><div class="num" id="oA"></div><p id="oD"></p><p id="oN"></p><p class="did" id="oF"></p><div class="row"><button class="go" id="oAgain">Try again</button><button id="oGarage">Garage</button><button id="oHome">Home</button></div></div></div>
+<div class="dlg" id="over" hidden><div role="dialog" aria-labelledby="oT"><h2 id="oT"></h2><p id="oL"></p><div class="num" id="oA"></div><p id="oD"></p><p id="oN"></p><p class="did" id="oF"></p><button id="oRep" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8H6M9 1L6 4l3 3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Watch the replay</button><div class="row"><button class="go" id="oAgain">Try again</button><button id="oGarage">Garage</button><button id="oHome">Home</button></div></div></div>
+<div class="screen" id="rep" hidden><div class="hit" role="group" aria-label="Replay"><div class="r1"><button id="rpP" aria-label="Pause"></button><input type="range" id="rpS" min="0" max="1000" value="0" aria-label="Moment in the replay"><b id="rpT"></b><button id="rpX">Close</button></div><div class="r2"><div class="seg" id="rpV" role="group" aria-label="Speed"></div><div class="seg" id="rpC" role="group" aria-label="Camera"></div></div></div><p>Drag to look around, pinch to zoom</p></div>
 <div class="dlg" id="paused" hidden><div role="dialog" aria-labelledby="pT"><h2 id="pT">Paused</h2>
 <div id="kR">
  <p id="pTip">Keep the centre of the ball inside the green ring and you will follow the green line.</p>
@@ -101,19 +105,26 @@
 <div class="corner"><button id="bMap" aria-label="Map" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="4.500" transform="rotate(-25 12 12)"/></svg></button><button id="bPause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button><button id="bMute" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mOn" d="M16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11"/><path id="mOff" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="js/physics.js?v=4"></script>
-<script src="js/progress.js?v=4"></script>
-<script src="js/facts.js?v=4"></script>
-<script src="js/icons.js?v=4"></script>
-<script src="js/models.js?v=4"></script>
-<script src="js/parts.js?v=4"></script>
-<script src="js/sats.js?v=4"></script>
-<script src="js/world.js?v=4"></script>
-<script src="js/plane.js?v=4"></script>
-<script src="js/wreck.js?v=4"></script>
-<script src="js/site.js?v=4"></script>
-<script src="js/menu.js?v=4"></script>
-<script src="js/missions.js?v=4"></script>
-<script src="js/main.js?v=4"></script>
+<script src="js/physics.js?v=5"></script>
+<script src="js/facts.js?v=5"></script>
+<script src="js/icons.js?v=5"></script>
+<script src="js/models.js?v=5"></script>
+<script src="js/rockets.js?v=5"></script>
+<script src="js/progress.js?v=5"></script>
+<script src="js/parts.js?v=5"></script>
+<script src="js/sats.js?v=5"></script>
+<script src="js/world.js?v=5"></script>
+<script src="js/planes.js?v=5"></script>
+<script src="js/plane.js?v=5"></script>
+<script src="js/heathrow.js?v=5"></script>
+<script src="js/land.js?v=5"></script>
+<script src="js/waves.js?v=5"></script>
+<script src="js/wreck.js?v=5"></script>
+<script src="js/replay.js?v=5"></script>
+<script src="js/site.js?v=5"></script>
+<script src="js/explore.js?v=5"></script>
+<script src="js/menu.js?v=5"></script>
+<script src="js/missions.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
 </body>
 </html>
